@@ -8,7 +8,7 @@ import ctrader_read as c
 SYMBOLS_REQ, SYMBOLS_RES = 2114, 2115
 SYMBOL_BY_ID_REQ, SYMBOL_BY_ID_RES = 2116, 2117
 # slot A forex, slot B commodities, slot C index (names vary by broker, so match on fragments)
-KEYS = ("GBPUSD", "EURUSD", "XAUUSD", "XAGUSD", "OIL", "WTI", "BRENT", "NAS", "NDX", "US100", "USTEC", "SPX", "US500", "US30", "DJ", "WS30")
+KEYS = ("GBPUSD", "EURUSD", "XAUUSD", "XAGUSD", "OIL", "WTI", "BRENT", "NAS", "NDX", "NDAQ", "US100", "USTEC", "SPX", "US500", "US30", "DJ", "WS30")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs", "symbols.csv")
 FIELDS = ["account_tail", "symbolId", "name", "digits", "lotSize", "minVolume", "stepVolume", "maxVolume"]
 
