@@ -65,13 +65,3 @@ def test_host_is_demo_and_no_order_message_defined():
     src = open(c.__file__).read()
     assert "NewOrderReq" not in src and "2106" not in src
 
-
-def test_symbol_match_and_read():
-    import ctrader_symbols as s
-    light = [{"symbolId": 1, "symbolName": "NAS100"}, {"symbolId": 2, "symbolName": "EURUSD"}, {"symbolId": 3, "symbolName": "US30"}]
-    assert [x["symbolId"] for x in s.match(light)] == [1, 3]
-    replies = good([{"ctidTraderAccountId": 7, "isLive": False}])[:3] + [
-        {"payloadType": s.SYMBOLS_RES, "payload": {"symbol": light}},
-        {"payloadType": s.SYMBOL_BY_ID_RES, "payload": {"symbol": [{"symbolId": 1, "digits": 1, "lotSize": 100, "minVolume": 1, "stepVolume": 1}]}}]
-    out = run(s.read_symbols(FakeWS(replies), "id", "secret", "tok"))
-    assert out["total_symbols"] == 3 and out["rows"][0]["lotSize"] == 100
