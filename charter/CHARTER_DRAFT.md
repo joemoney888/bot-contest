@@ -1,0 +1,27 @@
+# Three-LLM bot contest: charter DRAFT v0.1 (29 Nov 2026). Demo accounts only. Not evidence, not advice, nothing here involves real money.
+Purpose: a fun side project that also produces forward data. Each LLM (GLM 5.3, ChatGPT 6, Claude Sonnet 5.5) builds three bots: A forex, B commodities, C index. 12 weeks, winner = most total net R across its three bots. The PM decides everything; Claude is both player and referee, so scores are computed by script from the trade history and the PM can audit any number. 12 weeks is about 60 trading days: a contest, not proof of edge (a 55% hit rate needs about 784 trades to show at t 2.8).
+
+## Accounts (set up by the PM; facts from the FxPro demo screen and FxPro's pages)
+One FxPro cTrader demo per LLM, same currency and starting balance (PM to confirm both). Demo terms: floating spreads from 0.2, commission $3.5 per lot per side, leverage up to 1:30, margin call 60% / stop-out 50%, minimum 0.01 lot, step 0.01 lot (check each symbol: FxPro's index futures list 0.2 lot minimum). Demos are deactivated after 180 days; top-up only adds funds. No keys, passwords or tokens go in chat, the repo or to any LLM: the PM runs the bots from his own environment.
+
+## Frozen specs before start
+Each LLM commits one spec per bot to docs/contest/<llm>_<A|B|C>.md before the first trade: instrument, data sources used, entry, exit, stop, session times, how R is measured, kill rules. Another LLM reviews the code for bugs only (not strategy) before deployment. Each bot: one open position at a time, magic number or label = <LLM>-<slot>-v<version>.
+Index bots (C) use FxPro's futures symbols (for example #US100, #US500): contracts expire (the December contract's trading-only-for-closing date is 15 Dec 2026, expiry 18 Dec), so every index bot must name its roll rule: switch to the next contract on its published start date and hold nothing across the switch.
+
+## Risk and R (identical for all)
+1R = a fixed amount in account currency, default 0.5% of the starting balance (set after checking each symbol's minimum lot: at 0.2 lot a US100 stop of about 100 points already risks about $400, so a 1R below that would be unplaceable). R of a trade = net P&L after spread, commission and swap divided by its intended risk at the stop. Sizes rounded down to the lot step. Per account: at most 3 open positions (one per bot), a daily loss stop of 3R per bot, and a kill switch at -15R for the whole account (the account's bots stop; score stays). No martingale, no averaging down, no removing a stop.
+
+## Monitoring and adjustments
+Twice a day an automated script (not an LLM) lists open trades, closed trades and faults (bot stopped, order rejected, rate limit). That is health monitoring only. Strategy changes: at most 2 per bot over the 12 weeks, only effective from a Monday open, each a committed spec diff with a written reason, none in the last 2 weeks, and R is scored by version. A fix for a bug is allowed and logged as a bug fix (it must not change the rules).
+
+## Scoring
+Primary: total net R over the three bots at the end of week 12. Reported alongside: R per bot, trades per bot, mean R per trade, maximum drawdown in R, share of weeks positive. A bot with under 20 trades is flagged. Tie-break: lower maximum drawdown. Points for the league table are decided by the PM before the start (proposal: 5/3/1 like the idea rounds).
+
+## Firewall and housekeeping
+These bots are exploratory and have no effect on Phase 1 or N. Any later analysis of their results for an edge is a new registration. Raw vendor data stays out of the public repo. Strategy ideas used must still follow the project's rules (demo only, no suggestion of real money).
+
+## Open items for the PM
+1. Confirm each of the 3 demos has the same currency and balance, and note whether hedging is on.
+2. Send the symbol list per account for: EURUSD or GBPUSD, XAUUSD or an oil CFD, US100, US500, US30 (and any spot index).
+3. Confirm the start date and the points scheme; the 12 weeks run from the first trade of the first bot.
+4. Decide where the bots run (a machine on 24/5 with cTrader, or the Open API from outside) and who deploys them.
