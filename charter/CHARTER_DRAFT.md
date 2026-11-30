@@ -33,6 +33,8 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - Tick and depth probe (30 Nov 2026, 03:09 UTC, 60 s, GLM's account, counts only): spot ticks and depth-of-market subscriptions both worked for GBPUSD, XAUUSD and #USNDAQ100. Events in 60 s: ticks 41 / 252 / 200 and depth updates 201 / 294 / 257 (GBPUSD / XAUUSD / #USNDAQ100); book of 25 / 17 / 16 price levels at the end. It was a quiet Asian-session minute, so busier sessions need a re-run. Depth is the broker's own quote depth, not an exchange order book. STREAM sections are therefore possible; which version is scored is the PM's decision.
 
+- PM ruling (30 Nov 2026): STREAM sections (ticks and level 2) may be scored, for all three LLMs, each with a bar-based fallback. ChatGPT left slot B empty on its first reply and was invited to try once more (specs/BRIEF_CHATGPT_ADDENDUM_1.md).
+
 ## Open items for the PM
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
 2. Trading-scope token as a repo secret, when the first bot is ready (not before).
