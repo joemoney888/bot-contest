@@ -1,5 +1,5 @@
 """Thin Alpha Vantage client for bots that want external data (optional; none of the current bots use it).
-Key comes from the env var ALPHAVANTAGE_API_KEY (repo secret). Never printed or logged. Returns plain lists of dicts, oldest first.
+Key comes from the env var ALPHA_VANTAGE_API_KEY (repo secret). Never printed or logged. Returns plain lists of dicts, oldest first.
 Rules for contest bots (see specs/ADDENDUM_2_IDLE_DAYS_AND_DATA.md): closed bars/values only, the data source must be named in the bot spec,
 and a failed or rate-limited call means 'no signal' (never a guess). Check your plan's request limits before relying on it."""
 import json, os, urllib.parse, urllib.request
@@ -12,9 +12,9 @@ class AVError(RuntimeError):
 
 
 def _get(params, key=None, opener=urllib.request.urlopen, timeout=15):
-    key = key or os.environ.get("ALPHAVANTAGE_API_KEY")
+    key = key or os.environ.get("ALPHA_VANTAGE_API_KEY")
     if not key:
-        raise AVError("ALPHAVANTAGE_API_KEY not set")
+        raise AVError("ALPHA_VANTAGE_API_KEY not set")
     url = BASE + "?" + urllib.parse.urlencode(dict(params, apikey=key))
     with opener(url, timeout=timeout) as r:
         data = json.loads(r.read().decode())

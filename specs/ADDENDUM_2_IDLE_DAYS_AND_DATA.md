@@ -22,7 +22,7 @@ Reply with: (a) your expected number of idle days per bot under the current froz
 
 ## 2. New optional data source: Alpha Vantage
 
-All bots may use Alpha Vantage data if their spec names it. The repo has a thin client (`runner/alphavantage.py`) that reads the key from the repo secret `ALPHAVANTAGE_API_KEY`.
+All bots may use Alpha Vantage data if their spec names it. The repo has a thin client (`runner/alphavantage.py`) that reads the key from the repo secret `ALPHA_VANTAGE_API_KEY`.
 
 Rules:
 1. Optional. The bar-only baseline stays valid, and a bot that uses Alpha Vantage must say exactly which endpoint, symbol, interval and field it reads.

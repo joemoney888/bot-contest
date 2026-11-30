@@ -17,6 +17,6 @@ def test_rate_limit_notice_is_an_error_not_data():
         av.daily("SPY", key="KEY", opener=opener_for({"Information": "rate limit"}))
 
 def test_missing_key(monkeypatch):
-    monkeypatch.delenv("ALPHAVANTAGE_API_KEY", raising=False)
+    monkeypatch.delenv("ALPHA_VANTAGE_API_KEY", raising=False)
     with pytest.raises(av.AVError):
         av.daily("SPY")
