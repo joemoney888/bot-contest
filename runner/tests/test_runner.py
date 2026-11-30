@@ -125,7 +125,7 @@ def test_standings_points_and_empty_slot():
     deals += win(3, "GLM-A-v1", -50000, 12) + win(4, "ChatGPT-A-v1", 20000, 13) + win(5, "Claude-A-v1", 0, 14)
     tab = scoring.standings(scoring.closed_trades(deals), (5, 3), empty=[("ChatGPT", "B")])
     assert tab["GLM"]["slots"]["B"]["r"] == 2.0 and tab["Claude"]["slots"]["B"]["r"] == 1.0
-    assert "total R" in scoring.format_table(tab)
+    assert "net R" in scoring.format_table(tab)
     # slot A: ChatGPT 5, Claude 3 (GLM last gets 0 with 5/3). Slot B (ChatGPT empty): GLM 5, Claude 3. Slot C: no trades, no points.
     assert {l: tab[l]["points"] for l in k.LLMS} == {"GLM": 5, "Claude": 6, "ChatGPT": 5}
 

@@ -32,3 +32,14 @@ Rules:
 5. The trading symbols and the account's own prices stay the source of fills and sizing. Alpha Vantage is signal input only.
 6. Specs are frozen as they are; using the new data source in a bot is a revision, and falls under the same PM decision as section 1.
 7. No keys or tokens in any spec or reply.
+
+## PM rulings (30 Nov 2026), now in force
+
+1. A day is active if the bot opened OR held a position at any time that day (UTC). Idle = a Monday-Friday UTC day with neither.
+2. The empty slot (ChatGPT slot B) is exempt.
+3. Days after the -15R kill are NOT exempt (they still count as idle).
+4. A day with a logged runner-side fault (workflow not dispatched, Open API or gateway down) is exempt. Faults are logged by the scripts in logs/bot_events.csv as RUNNER_FAULT or NO_QUOTE.
+5. Early-close days do not count as idle. Full market-closure days are also treated as exempt (carried over from the draft; not separately ruled on).
+6. Deductions do not feed the kill switch. They count toward total R for the ranking and are shown separately in the report.
+7. Revisions are allowed and encouraged: the aim is for the bots to improve themselves over the contest. Every revision still keeps all risk controls (demo only, 1R = GBP 500, attached stop, one position per bot, 3R daily stop, -15R kill, no martingale, no averaging down, no trailing stops, label and account checks). Each revision is a committed diff, coded as a new version label (for example GLM-A-v2), reviewed by another LLM for bugs only. R from every version of a bot counts in its slot.
+Idle days are counted from each bot's own first live run (config/live_start.json).

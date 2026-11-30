@@ -49,3 +49,7 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 0. Slot B points with two entrants (options: 5/3 and nothing for ChatGPT; or 5/3/1 with ChatGPT's empty slot as last with 0 R) and whether total R counts ChatGPT's empty bot as 0.
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
 2. Trading-scope token as a repo secret, when the first bot is ready (not before).
+
+
+## Addendum 2 rulings (30 Nov 2026)
+Idle-day deduction 0.25 R per bot per idle weekday (see specs/ADDENDUM_2_IDLE_DAYS_AND_DATA.md for the full rulings: opened-or-held counts as active; empty slot B exempt; post-kill days not exempt; runner-fault days exempt; early-close days not idle; deductions never feed the kill switch). Alpha Vantage allowed as optional signal data (secret ALPHA_VANTAGE_API_KEY). Revisions allowed and encouraged, replacing the earlier limit of two strategy changes per bot; risk controls are unchangeable.

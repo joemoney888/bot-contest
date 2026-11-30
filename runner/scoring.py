@@ -2,6 +2,7 @@
 Net P&L of a position = realised gross + swap on its closing deal(s) - commission on all its deals (sign-agnostic).
 Label comes from the position's opening deal (server-generated closes carry none). 1R = GBP 500."""
 from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
 import contest_config as k
 
 MIN_TRADES = 20
@@ -53,7 +54,7 @@ def kill_switch_hit(trades, llm):
     return total_r(trades, llm=llm) <= k.KILL_R
 
 
-def standings(trades, slot_points=(5, 3, 1), empty=()):
+def standings(trades, slot_points=(5, 3, 1), empty=(), idle=None):
     """Per-LLM total R, per-slot R and trade counts, slot points. `empty` = (llm, slot) pairs that did not compete."""
     table = {llm: {"total_r": 0.0, "slots": {}, "points": 0} for llm in k.LLMS}
     for llm in k.LLMS:
@@ -61,6 +62,10 @@ def standings(trades, slot_points=(5, 3, 1), empty=()):
             ts = [t for t in trades if t["llm"] == llm and t["slot"] == s]
             table[llm]["slots"][s] = {"r": sum(t["r"] for t in ts), "trades": len(ts), "flag": len(ts) < MIN_TRADES}
             table[llm]["total_r"] += table[llm]["slots"][s]["r"]
+    for llm in k.LLMS:                                 # idle-day deduction: counts toward total R for ranking, never toward the kill switch
+        ded = sum(v["deduction_r"] for lab, v in (idle or {}).items() if k.parse_label(lab)[0] == llm)
+        table[llm]["deduction_r"] = ded
+        table[llm]["net_total_r"] = table[llm]["total_r"] + ded
     for s in "ABC":
         if not any(t["slot"] == s for t in trades):
             continue                                   # nobody traded this slot yet: no points
@@ -71,9 +76,71 @@ def standings(trades, slot_points=(5, 3, 1), empty=()):
 
 
 def format_table(table):
-    lines = ["LLM      total R   points   A (R/trades)   B (R/trades)   C (R/trades)"]
-    for llm, v in sorted(table.items(), key=lambda kv: -kv[1]["total_r"]):
+    lines = ["LLM      net R   trading R   idle R   points   A (R/trades)   B (R/trades)   C (R/trades)"]
+    for llm, v in sorted(table.items(), key=lambda kv: -kv[1]["net_total_r"]):
         cells = "   ".join("%+.2f/%d%s" % (v["slots"][s]["r"], v["slots"][s]["trades"], "*" if v["slots"][s]["flag"] else " ") for s in "ABC")
-        lines.append("%-8s %+7.2f   %5d    %s" % (llm, v["total_r"], v["points"], cells))
+        lines.append("%-8s %+7.2f   %+7.2f   %+6.2f   %5d    %s" % (llm, v["net_total_r"], v["total_r"], v["deduction_r"], v["points"], cells))
     lines.append("* fewer than %d trades (flagged)" % MIN_TRADES)
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- idle-day deduction (Addendum 2, PM rulings 30 Nov 2026)
+IDLE_R = 0.25
+FAULT_CODES = {"RUNNER_FAULT", "NO_QUOTE"}                      # runner-side faults logged by scripts in logs/bot_events.csv
+FULL_CLOSURES = {"index": {date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15), date(2027, 3, 26)},
+                 "fx": {date(2026, 12, 25), date(2027, 1, 1)}}
+EARLY_CLOSES = {date(2026, 12, 24)}                              # PM: early-close days do not count as idle
+KIND = {"A": "fx", "B": "fx", "C": "index"}
+
+
+def _day(ms):
+    return datetime.fromtimestamp(ms / 1000, timezone.utc).date()
+
+
+def position_spans(deals, now_ms):
+    """{label: [(open_day, close_day)]} in UTC days. A position still open runs to now."""
+    label_of, opens, closes = {}, {}, {}
+    for d in deals:
+        pid = d.get("positionId")
+        if d.get("label"):
+            label_of.setdefault(pid, d["label"])
+        ts = d.get("executionTimestamp", 0)
+        if d.get("closePositionDetail"):
+            closes[pid] = max(closes.get(pid, 0), ts)
+        else:
+            opens[pid] = min(opens.get(pid, ts), ts)
+    out = defaultdict(list)
+    for pid, o in opens.items():
+        lab = label_of.get(pid)
+        if lab:
+            out[lab].append((_day(o), _day(closes.get(pid, now_ms))))
+    return out
+
+
+def idle_days(label, spans, start, through, fault_days=(), empty=()):
+    """Mon-Fri UTC days from `start` to `through` inclusive on which the bot neither opened nor held a position.
+    Exempt: empty slot, full market closures, early-close days, days with a logged runner-side fault. Days after the kill are NOT exempt."""
+    llm, slot, _ = k.parse_label(label)
+    if (llm, slot) in set(empty) or start is None:
+        return []
+    active = set()
+    for o, c in spans.get(label, []):
+        d = o
+        while d <= c:
+            active.add(d); d += timedelta(days=1)
+    out, d = [], start
+    while d <= through:
+        if d.weekday() < 5 and d not in active and d not in FULL_CLOSURES[KIND[slot]] and d not in EARLY_CLOSES and d not in set(fault_days):
+            out.append(d)
+        d += timedelta(days=1)
+    return out
+
+
+def idle_report(deals, labels, starts, through, now_ms, faults=None, empty=()):
+    """Per label: idle day list and deduction. `starts` = {label: date} (first live run); `faults` = {label: set(days)}."""
+    spans = position_spans(deals, now_ms)
+    rep = {}
+    for lab in labels:
+        days = idle_days(lab, spans, starts.get(lab), through, (faults or {}).get(lab, ()), empty)
+        rep[lab] = {"idle_days": days, "deduction_r": -IDLE_R * len(days)}
+    return rep
