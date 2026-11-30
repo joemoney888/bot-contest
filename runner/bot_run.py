@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "connector")); sys.path.insert(0, os.path.join(HERE, "..", "bots"))
 import ctrader_read as c
 import contest_config as k, safety, sizing, orders, scoring, fetch_deals
+import us_calendar as cal
 from indicators import PERIOD, PRICE_SCALE, bar_from_trendbar
 from registry import REGISTRY
 
@@ -32,12 +33,19 @@ def day_start_ms(now, tzname):
     return int(datetime.combine(d, time(0, 0), tz).timestamp() * 1000)
 
 
-def exit_due(open_ms, spec, now):
+def exit_deadline(open_ms, spec):
     tz = ZoneInfo(spec["exit_tz"]); opened = datetime.fromtimestamp(open_ms / 1000, timezone.utc)
-    deadline = datetime.combine(opened.astimezone(tz).date(), spec["exit_time"], tz)
+    d = opened.astimezone(tz).date()
+    if spec.get("exit_next_trading_day"):
+        d = cal.next_trading_day(d)
+    deadline = datetime.combine(d, spec["exit_time"], tz)
     if spec["max_hold"]:
         deadline = min(deadline, opened + spec["max_hold"])
-    return now >= deadline
+    return deadline
+
+
+def exit_due(open_ms, spec, now):
+    return now >= exit_deadline(open_ms, spec)
 
 
 QUOTE_TIMEOUT = 10.0
@@ -56,6 +64,31 @@ async def get_quotes(link, aid, symbol_ids, timeout=None):
             p = msg.get("payload", {}); cur = seen.get(p.get("symbolId"), (None, None))
             seen[p["symbolId"]] = ((p["bid"] / PRICE_SCALE) if p.get("bid") else cur[0], (p["ask"] / PRICE_SCALE) if p.get("ask") else cur[1])
     return seen
+
+
+async def watch_quotes(link, seen, seconds):
+    """Keep reading spot events for `seconds`, updating `seen` in place (the subscription from get_quotes stays open)."""
+    end = _time.time() + seconds
+    while _time.time() < end:
+        try:
+            msg = json.loads(await asyncio.wait_for(link.ws.recv(), max(0.01, end - _time.time())))
+        except asyncio.TimeoutError:
+            break
+        if msg.get("payloadType") == SPOT_EVENT:
+            p = msg.get("payload", {}); cur = seen.get(p.get("symbolId"), (None, None))
+            seen[p["symbolId"]] = ((p["bid"] / PRICE_SCALE) if p.get("bid") else cur[0], (p["ask"] / PRICE_SCALE) if p.get("ask") else cur[1])
+
+
+async def wait_for_spread(link, seen, sid, cap, interval, max_seconds):
+    """STREAM wait: re-check every `interval` seconds until spread <= cap or `max_seconds` pass. Returns True if the cap was met."""
+    t0 = _time.time()
+    while True:
+        bid, ask = seen.get(sid, (None, None))
+        if bid and ask and ask - bid <= cap:
+            return True
+        if _time.time() - t0 >= max_seconds:
+            return False
+        await watch_quotes(link, seen, interval)
 
 
 async def symbol_info(link, aid, names):
@@ -81,6 +114,12 @@ async def run_bot(link, label, llm, aid, now, live=False):
     killed = scoring.kill_switch_hit(trades, llm)
     for p in mine:
         if killed or exit_due(p["tradeData"].get("openTimestamp", 0), spec, now):
+            w = spec.get("exit_wait")
+            if w and not killed:                                          # STREAM S-C2: bounded wait for a tight spread, hard deadline at +4 minutes
+                es = (await symbol_info(link, aid, {spec["symbol"]}))[spec["symbol"]]
+                q = await get_quotes(link, aid, {es["id"]})
+                hard = max(0.0, (exit_deadline(p["tradeData"].get("openTimestamp", 0), spec) + timedelta(minutes=4) - now).total_seconds())
+                await wait_for_spread(link, q, es["id"], w["cap"], w["interval"], min(w["max"], hard))
             req = orders.build_close(aid, p["positionId"], p["tradeData"]["volume"])
             res = await orders.send(link, req, llm, spec["symbol"], llm, live)
             log_event(label, "KILL_CLOSE" if killed else "TIME_EXIT", json.dumps(res if res.get("dry_run") else "sent")[:200])
@@ -101,7 +140,12 @@ async def run_bot(link, label, llm, aid, now, live=False):
     res = await link.call(GETBARS_REQ, {"ctidTraderAccountId": aid, "fromTimestamp": frm, "toTimestamp": int(now.timestamp() * 1000),
                                         "period": PERIOD[spec["period"]], "symbolId": s["id"]}, GETBARS_RES)
     bars = [bar_from_trendbar(tb) for tb in res.get("trendbar", [])]
-    sig = spec["decide"](bars, now, entries_today)
+    d1 = None
+    if spec.get("d1_days"):
+        r1 = await link.call(GETBARS_REQ, {"ctidTraderAccountId": aid, "fromTimestamp": int((now - timedelta(days=spec["d1_days"])).timestamp() * 1000),
+                                           "toTimestamp": int(now.timestamp() * 1000), "period": PERIOD["D1"], "symbolId": s["id"]}, GETBARS_RES)
+        d1 = [bar_from_trendbar(tb) for tb in r1.get("trendbar", [])]
+    sig = spec["decide"](bars, now, entries_today, d1)
     if sig is None:
         return "NO_SIGNAL"
     q = await get_quotes(link, aid, {s["id"], syms["GBPUSD"]["id"]})
@@ -110,11 +154,18 @@ async def run_bot(link, label, llm, aid, now, live=False):
         log_event(label, "NO_QUOTE"); return "NO_QUOTE"
     if abs((bid + ask) / 2 / sig["trigger_close"] - 1) > 0.01:        # scale / sanity check against the trigger bar
         log_event(label, "QUOTE_SANITY_FAIL", "%s vs %s" % ((bid + ask) / 2, sig["trigger_close"])); return "QUOTE_SANITY_FAIL"
+    cap = spec.get("spread_cap")
+    if cap is not None and ask - bid > cap:                           # STREAM spread gate (stateless: re-checked on the next run while the trigger is fresh)
+        log_event(label, "GATE_SKIP", "spread=%.5f cap=%s" % (ask - bid, cap)); return "GATE_SKIP"
+    w = spec.get("entry_wait")
+    if w:                                                             # STREAM S-C1: delay, never skip; enter at the deadline whatever the spread
+        await wait_for_spread(link, q, s["id"], w["cap"], w["interval"], w["max"])
+        bid, ask = q[s["id"]]
     fill = bid if sig["side"] == "SELL" else ask
     fin = spec["finalize"](sig, fill)
     if fin is None:
         log_event(label, "FINALIZE_SKIP"); return "FINALIZE_SKIP"
-    if not orders.price_guard(fill, sig["trigger_close"], fin["stop_distance"]):
+    if spec.get("drift_guard", True) and not orders.price_guard(fill, sig["trigger_close"], fin["stop_distance"]):
         log_event(label, "PRICE_DRIFT_SKIP"); return "PRICE_DRIFT_SKIP"
     vpp = sizing.value_per_price_gbp(s["lotSize"] // 100, "USD", (gb + ga) / 2)
     lots = sizing.lots_for_risk(fin["stop_distance"], vpp)
@@ -125,7 +176,7 @@ async def run_bot(link, label, llm, aid, now, live=False):
         log_event(label, "SIZE_CAP", str(lots)); return "SIZE_CAP"
     req = orders.build_market_order(aid, s["id"], sig["side"], vol, fin["stop_distance"], fin.get("target_distance"), label, "%s-%d" % (label, int(now.timestamp())))
     out = await orders.send(link, req, llm, spec["symbol"], llm, live)
-    detail = "side=%s lots=%s stop=%.5f target=%s" % (sig["side"], lots, fin["stop_distance"], fin.get("target_distance"))
+    detail = "side=%s lots=%s stop=%.5f target=%s branch=%s" % (sig["side"], lots, fin["stop_distance"], fin.get("target_distance"), fin.get("branch", ""))
     code = "ORDER_DRY_RUN" if out.get("dry_run") else "ORDER_SENT"
     log_event(label, code, detail)
     return code
