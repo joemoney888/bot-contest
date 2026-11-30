@@ -1,0 +1,22 @@
+name: symbol-detail
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Symbol name fragment"
+        default: "#USNDAQ100"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets
+      - env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        working-directory: connector
+        run: python ctrader_symbol_detail.py "${{ inputs.name }}"
