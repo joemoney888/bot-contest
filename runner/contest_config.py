@@ -30,3 +30,11 @@ def parse_label(label):
     if not m:
         raise ValueError("invalid label: %r" % (label,))
     return m.group(1), m.group(2), int(m.group(3))
+
+
+def same_bot(a, b):
+    """True if two labels are versions of the same LLM's slot bot (e.g. GLM-A-v1 and GLM-A-v2). Risk limits are per bot, not per version."""
+    try:
+        return parse_label(a)[:2] == parse_label(b)[:2]
+    except ValueError:
+        return False

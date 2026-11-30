@@ -109,6 +109,7 @@ async def run_bot(link, label, llm, aid, now, live=False):
         raise safety.SafetyError("bot %s does not belong to %s" % (label, llm))
     pos = (await link.call(2124, {"ctidTraderAccountId": aid}, 2125)).get("position", [])
     mine = [p for p in pos if p.get("tradeData", {}).get("label") == label]
+    siblings = [p for p in pos if k.same_bot(p.get("tradeData", {}).get("label"), label)]      # any version of this LLM's slot bot
     deals = await fetch_deals.fetch_all(link, aid, fetch_deals.DEFAULT_FROM_MS, int(now.timestamp() * 1000) + 60000)
     trades = scoring.closed_trades(deals)
     killed = scoring.kill_switch_hit(trades, llm)
@@ -124,14 +125,16 @@ async def run_bot(link, label, llm, aid, now, live=False):
             res = await orders.send(link, req, llm, spec["symbol"], llm, live)
             log_event(label, "KILL_CLOSE" if killed else "TIME_EXIT", json.dumps(res if res.get("dry_run") else "sent")[:200])
             return "KILL_CLOSE" if killed else "TIME_EXIT"
-    if mine:
-        return "POSITION_OPEN"
+    if siblings:
+        return "POSITION_OPEN"                                            # one position per bot, across versions
+    if not spec.get("active", True):
+        return "RETIRED_VERSION"                                          # an older version never opens new positions
     if killed:
         return "KILL_NO_ENTRY"
     if scoring.daily_stop_hit(trades, label, day_start_ms(now, "UTC")):
         return "DAILY_STOP"
     start = day_start_ms(now, spec["day_tz"])
-    entries_today = sum(1 for d in deals if d.get("label") == label and not d.get("closePositionDetail") and d.get("executionTimestamp", 0) >= start)
+    entries_today = sum(1 for d in deals if k.same_bot(d.get("label"), label) and not d.get("closePositionDetail") and d.get("executionTimestamp", 0) >= start)
     if entries_today >= spec["max_per_day"]:
         return "MAX_ENTRIES_TODAY"
     syms = await symbol_info(link, aid, {spec["symbol"], "GBPUSD"})

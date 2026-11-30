@@ -46,7 +46,7 @@ def total_r(trades, **match):
 
 def daily_stop_hit(trades, label, day_start_ms):
     """True if the label's realised R since day_start_ms is at or below -3R (no new entries that day)."""
-    return sum(t["r"] for t in trades if t["label"] == label and t["closed_ms"] >= day_start_ms) <= k.DAILY_STOP_R
+    return sum(t["r"] for t in trades if k.same_bot(t["label"], label) and t["closed_ms"] >= day_start_ms) <= k.DAILY_STOP_R   # per bot across versions
 
 
 def kill_switch_hit(trades, llm):
@@ -63,7 +63,7 @@ def standings(trades, slot_points=(5, 3, 1), empty=(), idle=None):
             table[llm]["slots"][s] = {"r": sum(t["r"] for t in ts), "trades": len(ts), "flag": len(ts) < MIN_TRADES}
             table[llm]["total_r"] += table[llm]["slots"][s]["r"]
     for llm in k.LLMS:                                 # idle-day deduction: counts toward total R for ranking, never toward the kill switch
-        ded = sum(v["deduction_r"] for lab, v in (idle or {}).items() if k.parse_label(lab)[0] == llm)
+        ded = sum(v["deduction_r"] for key, v in (idle or {}).items() if key.split("-")[0] == llm)
         table[llm]["deduction_r"] = ded
         table[llm]["net_total_r"] = table[llm]["total_r"] + ded
     for s in "ABC":
@@ -137,10 +137,22 @@ def idle_days(label, spans, start, through, fault_days=(), empty=()):
 
 
 def idle_report(deals, labels, starts, through, now_ms, faults=None, empty=()):
-    """Per label: idle day list and deduction. `starts` = {label: date} (first live run); `faults` = {label: set(days)}."""
+    """Per bot (LLM-slot, all versions together): idle days and deduction. `starts` = {label: first live run date}; `faults` = {label: set(days)}.
+    Versions of the same bot share one idle count, so a new version cannot reset or double it."""
     spans = position_spans(deals, now_ms)
-    rep = {}
+    groups = {}
     for lab in labels:
-        days = idle_days(lab, spans, starts.get(lab), through, (faults or {}).get(lab, ()), empty)
-        rep[lab] = {"idle_days": days, "deduction_r": -IDLE_R * len(days)}
+        llm, slot, _ = k.parse_label(lab)
+        groups.setdefault((llm, slot), []).append(lab)
+    rep = {}
+    for (llm, slot), labs in groups.items():
+        merged = {labs[0]: [sp for L in labels if k.same_bot(L, labs[0]) for sp in spans.get(L, [])]}
+        # spans also include labels not listed (a promoted version before it has a start date)
+        for L, v in spans.items():
+            if k.same_bot(L, labs[0]) and L not in labels:
+                merged[labs[0]] += v
+        start = min((starts[L] for L in labs if starts.get(L)), default=None)
+        fd = set().union(*[(faults or {}).get(L, set()) for L in labs])
+        days = idle_days(labs[0], merged, start, through, fd, empty)
+        rep["%s-%s" % (llm, slot)] = {"idle_days": days, "deduction_r": -IDLE_R * len(days)}
     return rep

@@ -40,3 +40,55 @@ REGISTRY = {
                      "decide": lambda bars, now, n, d1: gp.decide_c(bars, now), "finalize": gp.finalize_c,
                      "exit_tz": "America/New_York", "exit_time": time(15, 45), "max_hold": None, "max_lots": 25},
 }
+
+
+# ---------------------------------------------------------------- promoted (self-written) strategies: bots/<llm>/live/<slot>_v<N>.py
+import importlib.util, re as _re
+from datetime import time as _time
+_NAMES = {"claude": "Claude", "glm": "GLM", "chatgpt": "ChatGPT"}
+_FILE = _re.compile(r"^([abc])_v(\d+)\.py$")
+
+
+def _spec_from_meta(m, mod):
+    hh, mm = (int(x) for x in m["exit_time"].split(":"))
+    spec = {"symbol": m["symbol"], "period": m["period"], "lookback_days": m["lookback_days"], "max_per_day": m["max_per_day"], "day_tz": m["day_tz"],
+            "decide": mod.decide, "finalize": mod.finalize, "exit_tz": m["exit_tz"], "exit_time": _time(hh, mm),
+            "max_hold": timedelta(minutes=m["max_hold_minutes"]) if m.get("max_hold_minutes") else None, "max_lots": m["max_lots"],
+            "drift_guard": m.get("drift_guard", True)}
+    for opt in ("d1_days", "spread_cap", "exit_next_trading_day"):
+        if m.get(opt):
+            spec[opt] = m[opt]
+    return spec
+
+
+def load_promoted(base=HERE):
+    for folder, llm in _NAMES.items():
+        d = os.path.join(base, folder, "live")
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            mt = _FILE.match(fn)
+            if not mt:
+                continue
+            label = "%s-%s-v%d" % (llm, mt.group(1).upper(), int(mt.group(2)))
+            try:                                                        # a broken file must never break the other bots
+                sp = importlib.util.spec_from_file_location("promoted_%s_%s" % (folder, fn[:-3]), os.path.join(d, fn))
+                mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
+                REGISTRY[label] = _spec_from_meta(mod.META, mod)
+            except Exception as e:
+                print("registry: skipped %s (%s)" % (label, type(e).__name__))
+    retire_old_versions()
+
+
+def retire_old_versions():
+    """Only the highest version of each (LLM, slot) may open new positions; older versions stay registered so their open positions still get time exits."""
+    latest = {}
+    for lab in REGISTRY:
+        mt = _re.match(r"^(GLM|Claude|ChatGPT)-([ABC])-v(\d+)$", lab)
+        key = (mt.group(1), mt.group(2)); latest[key] = max(latest.get(key, 0), int(mt.group(3)))
+    for lab, sp in REGISTRY.items():
+        mt = _re.match(r"^(GLM|Claude|ChatGPT)-([ABC])-v(\d+)$", lab)
+        sp["active"] = int(mt.group(3)) == latest[(mt.group(1), mt.group(2))]
+
+
+load_promoted()

@@ -35,7 +35,7 @@ def test_after_kill_days_still_count():
 
 def test_deduction_in_ranking_but_not_in_kill_switch():
     rep = s.idle_report([], ["GLM-A-v1"], {"GLM-A-v1": date(2026, 12, 1)}, date(2026, 12, 4), NOW)
-    assert rep["GLM-A-v1"]["deduction_r"] == -1.0
+    assert rep["GLM-A"]["deduction_r"] == -1.0
     t = s.standings([], idle=rep)
     assert t["GLM"]["net_total_r"] == -1.0 and t["GLM"]["total_r"] == 0.0
     assert not s.kill_switch_hit([], "GLM")
