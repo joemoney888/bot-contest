@@ -28,6 +28,8 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 - Reviews are advisory: the reviewer writes findings, the author may fix bugs before the freeze but may not change the strategy. A reviewer may not reuse an idea from the review in its own build.
 - "Different" means a different signal family per slot (for example breakout vs mean reversion vs trend vs time-of-day), checked by the referee against the frozen specs; the PM settles any dispute, because Claude is also a player.
 
+- Where bots run: GitHub Actions on a timer (every 5 to 15 minutes, triggered by cron-job.org if GitHub's own timer proves unreliable). Hard rules for every bot: decisions on closed bars of 5 minutes or slower; every entry sent with its stop (and target if any) attached so the account protects itself between runs; the bot keeps no state except what it reads back from the account; one open position per bot; a bot that cannot read the account does nothing. A trading-scope token is added by the PM as a repo secret and is never pasted anywhere. Public repo means the specs and code are public; the PM can make the repo private after the Actions minutes reset.
+
 ## Open items for the PM
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
-2. Where the bots run (a machine on 24/5 with cTrader, or the Open API from outside) and who deploys them.
+2. Trading-scope token as a repo secret, when the first bot is ready (not before).
