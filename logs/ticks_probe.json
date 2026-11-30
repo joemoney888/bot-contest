@@ -1,0 +1,26 @@
+{
+ "symbols_found": [
+  "#USNDAQ100",
+  "GBPUSD",
+  "XAUUSD"
+ ],
+ "seconds": 60,
+ "spots_subscribe": "ok",
+ "depth_subscribe": "ok",
+ "spot_events": {
+  "XAUUSD": 252,
+  "#USNDAQ100": 200,
+  "GBPUSD": 41
+ },
+ "depth_events": {
+  "XAUUSD": 294,
+  "GBPUSD": 201,
+  "#USNDAQ100": 257
+ },
+ "max_book_levels_end": {
+  "XAUUSD": 17,
+  "GBPUSD": 25,
+  "#USNDAQ100": 16
+ },
+ "other_payload_types": {}
+}
