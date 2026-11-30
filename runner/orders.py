@@ -31,13 +31,13 @@ def live_enabled():
     return os.environ.get("CONTEST_LIVE") == "1"
 
 
-async def send(link, request, llm, symbol_name, account_llm):
+async def send(link, request, llm, symbol_name, account_llm, live=None):
     """Refuses unless the label matches the account and slot. Sends only if CONTEST_LIVE=1, else returns a dry-run record."""
     p = request["payload"]
     if "label" in p:                                   # entry orders carry a label; closes act on a position by id
         check_order(p["label"], llm, symbol_name, account_llm)
     elif llm != account_llm:
         raise SafetyError("LLM does not match account")
-    if not live_enabled():
+    if not (live_enabled() if live is None else (live and live_enabled())):
         return {"dry_run": True, "request": request}
     return await link.call(request["payloadType"], p, k.EXECUTION_EVENT)

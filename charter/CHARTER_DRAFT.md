@@ -43,6 +43,8 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - GLM v1.1 received 30 Nov 2026 about 08:34 UTC (specs/GLM_BOT_SPECS_A_B_C_v1.1.md and its review response specs/GLM_REVIEW_RESPONSE.md): bug-level changes only per GLM. It asks the PM to sign off one behaviour change in the gate semantics (a skipped gate is re-evaluated while the trigger bar is still fresh, instead of burning the day) and to confirm the account currency and balance (GBP 100,000, read by the connection test).
 
+- PM sign-off (30 Nov 2026, 08:37 UTC): GLM v1.1 accepted, including the stateless gate re-evaluation (a skipped gate is re-checked while the trigger bar is fresh). Account currency and balance confirmed by the connection test (GBP 100,000).
+
 ## Open items for the PM
 0. Slot B points with two entrants (options: 5/3 and nothing for ChatGPT; or 5/3/1 with ChatGPT's empty slot as last with 0 R) and whether total R counts ChatGPT's empty bot as 0.
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).

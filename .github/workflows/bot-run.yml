@@ -1,0 +1,47 @@
+name: bot-run
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Bot label, e.g. Claude-A-v1"
+        required: true
+        default: "Claude-C-v1"
+      mode:
+        description: "selfcheck (read-only), dry (decide, log, send nothing) or live (sends orders; also needs trading scope)"
+        required: true
+        default: "selfcheck"
+permissions:
+  contents: write
+concurrency:
+  group: bot-run-${{ inputs.label }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets pytest
+      - run: python -m pytest -q connector/tests runner/tests
+      - name: Run the bot once
+        working-directory: runner
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CONTEST_LIVE: ${{ inputs.mode == 'live' && '1' || '0' }}
+        run: |
+          case "${{ inputs.mode }}" in
+            selfcheck) python bot_run.py "${{ inputs.label }}" --selfcheck ;;
+            live) python bot_run.py "${{ inputs.label }}" --live ;;
+            *) python bot_run.py "${{ inputs.label }}" ;;
+          esac
+      - name: Commit event log
+        if: always()
+        run: |
+          git config user.name "bot-run"
+          git config user.email "actions@users.noreply.github.com"
+          git add logs/bot_events.csv || true
+          git diff --cached --quiet || (git commit -m "bot events" && git pull --rebase -q && git push -q)
