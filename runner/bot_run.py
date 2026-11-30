@@ -165,7 +165,7 @@ async def run_bot(link, label, llm, aid, now, live=False):
     fin = spec["finalize"](sig, fill)
     if fin is None:
         log_event(label, "FINALIZE_SKIP"); return "FINALIZE_SKIP"
-    if spec.get("drift_guard", True) and not orders.price_guard(fill, sig["trigger_close"], fin["stop_distance"]):
+    if spec.get("drift_guard", True) and abs(fill - sig["trigger_close"]) > fin.get("drift_max", 0.25 * fin["stop_distance"]):
         log_event(label, "PRICE_DRIFT_SKIP"); return "PRICE_DRIFT_SKIP"
     vpp = sizing.value_per_price_gbp(s["lotSize"] // 100, "USD", (gb + ga) / 2)
     lots = sizing.lots_for_risk(fin["stop_distance"], vpp)

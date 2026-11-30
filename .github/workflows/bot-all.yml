@@ -32,10 +32,11 @@ jobs:
           CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
         run: |
           echo "mode=$MODE"
           [ "$MODE" = "live" ] && export CONTEST_LIVE=1 || export CONTEST_LIVE=0
-          for L in Claude-A-v1 Claude-B-v1 Claude-C-v1 GLM-A-v1 GLM-B-v1 GLM-C-v1; do
+          for L in Claude-A-v1 Claude-B-v1 Claude-C-v1 GLM-A-v1 GLM-B-v1 GLM-C-v1 ChatGPT-A-v1 ChatGPT-C-v1; do
             case "$MODE" in
               selfcheck) python bot_run.py "$L" --selfcheck || echo "$L FAILED" ;;
               live) python bot_run.py "$L" --live || echo "$L FAILED" ;;
