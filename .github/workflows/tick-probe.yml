@@ -1,0 +1,32 @@
+name: tick-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tick-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets pytest
+      - run: python -m pytest -q connector/tests
+      - name: Probe tick and depth streams for 60 s (read-only, counts only)
+        working-directory: connector
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        run: python ctrader_ticks_probe.py
+      - name: Commit counts
+        if: always()
+        run: |
+          git config user.name "tick-probe"
+          git config user.email "actions@users.noreply.github.com"
+          git add logs/ticks_probe.json || true
+          git diff --cached --quiet || (git commit -m "tick-probe counts" && git pull --rebase -q && git push -q)
