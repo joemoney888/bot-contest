@@ -1,0 +1,35 @@
+name: contest-report
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: contest-report
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets pytest
+      - run: python -m pytest -q connector/tests runner/tests
+      - name: Download closed deals of the three contest accounts (read-only, no orders)
+        working-directory: runner
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        run: python fetch_deals.py
+      - name: Standings (ChatGPT has no bot in slot B)
+        working-directory: runner
+        run: python report.py --empty ChatGPT:B --points 5,3,1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit deals
+        if: always()
+        run: |
+          git config user.name "contest-report"
+          git config user.email "actions@users.noreply.github.com"
+          git add logs/deals_*.json || true
+          git diff --cached --quiet || (git commit -m "contest deals" && git pull --rebase -q && git push -q)

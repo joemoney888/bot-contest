@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install websockets pytest
-      - run: python -m pytest -q connector/tests
+      - run: python -m pytest -q connector/tests runner/tests
       - name: List accounts on the token (read-only, no orders, live accounts skipped)
         working-directory: connector
         env:
