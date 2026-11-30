@@ -31,6 +31,8 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - Where bots run: GitHub Actions on a timer (every 5 to 15 minutes, triggered by cron-job.org if GitHub's own timer proves unreliable). Hard rules for every bot: decisions on closed bars of 5 minutes or slower; every entry sent with its stop (and target if any) attached so the account protects itself between runs; the bot keeps no state except what it reads back from the account; one open position per bot; a bot that cannot read the account does nothing. A trading-scope token is added by the PM as a repo secret and is never pasted anywhere. Public repo means the specs and code are public; the PM can make the repo private after the Actions minutes reset.
 
+- Tick and depth probe (30 Nov 2026, 03:09 UTC, 60 s, GLM's account, counts only): spot ticks and depth-of-market subscriptions both worked for GBPUSD, XAUUSD and #USNDAQ100. Events in 60 s: ticks 41 / 252 / 200 and depth updates 201 / 294 / 257 (GBPUSD / XAUUSD / #USNDAQ100); book of 25 / 17 / 16 price levels at the end. It was a quiet Asian-session minute, so busier sessions need a re-run. Depth is the broker's own quote depth, not an exchange order book. STREAM sections are therefore possible; which version is scored is the PM's decision.
+
 ## Open items for the PM
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
 2. Trading-scope token as a repo secret, when the first bot is ready (not before).
