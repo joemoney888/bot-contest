@@ -35,6 +35,9 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - PM ruling (30 Nov 2026): STREAM sections (ticks and level 2) may be scored, for all three LLMs, each with a bar-based fallback. ChatGPT left slot B empty on its first reply and was invited to try once more (specs/BRIEF_CHATGPT_ADDENDUM_1.md).
 
+- ChatGPT's slot B (30 Nov 2026): after the retry ChatGPT declined again (best rejected candidate: order-book absorption on broker depth, rejected as undefendable). Slot B has two entrants, GLM and Claude. Points for slot B and the effect on the total-R winner are for the PM to settle (see open items).
+
 ## Open items for the PM
+0. Slot B points with two entrants (options: 5/3 and nothing for ChatGPT; or 5/3/1 with ChatGPT's empty slot as last with 0 R) and whether total R counts ChatGPT's empty bot as 0.
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
 2. Trading-scope token as a repo secret, when the first bot is ready (not before).

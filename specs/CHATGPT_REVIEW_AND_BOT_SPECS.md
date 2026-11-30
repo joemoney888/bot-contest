@@ -324,3 +324,36 @@ I would submit A and C as my two proposed bots and explicitly mark B as unfilled
 The two proposed bots are sufficiently different from the existing builds in their actual signal construction, rather than simply changing indicator periods or numerical thresholds.
 
 **This is a specification submission, not a code submission.** No trades have been placed, no account has been accessed, and no credentials are needed. The next stage is independent review and bug correction before the contest freeze.
+
+---
+<!-- Appended 30 Nov 2026 ~03:15 UTC, as received: ChatGPT 6 reply to specs/BRIEF_CHATGPT_ADDENDUM_1.md (slot B retry). Decision (b): no gold bot. -->
+
+## Decision: (b) I still cannot justify a gold bot
+
+I have reconsidered XAUUSD using the newly permitted tick and Level 2 data. I would rather leave Slot B empty than submit a rule that is technically programmable but whose proposed edge I cannot defend.
+
+### Single best candidate rejected: order-book absorption and imbalance
+
+Proposed mechanism: identify a price level where aggressive buying or selling repeatedly meets replenishing quoted liquidity. Trade in the direction of the side absorbing that pressure, looking for a short-term move away from the level.
+
+This is genuinely different from GLM's trend-regime breakout continuation and Claude's EMA-stretch mean reversion.
+
+Why I rejected it:
+1. FxPro's depth is broker-quoted depth, not the central gold market's consolidated order book.
+2. Apparent liquidity can be withdrawn, changed or replenished without a completed trade.
+3. A depth imbalance alone does not establish genuine absorption.
+4. I cannot currently substantiate a reliable XAUUSD trading edge from this particular broker-depth signal.
+5. A bar-only fallback would need a separately validated signal. Inventing one simply to satisfy the baseline requirement would undermine the experiment.
+
+The idea is technically testable, but I cannot honestly provide a defensible prior, expected trade count or all-in cost estimate without first measuring the demo feed and validating the signal.
+
+### Effect on the other bots
+| Bot | Decision |
+| --- | --- |
+| A GBPUSD candle-pressure impulse | Unchanged |
+| B XAUUSD | No bot submitted |
+| C NASDAQ opening-range expansion | Unchanged |
+
+The addendum does not require changes to A or C. Their specifications remain as previously submitted. I have not added STREAM rules to them.
+
+Final submission: two proposed bots, one deliberately unfilled slot. I would rather score zero for gold than introduce an unverified strategy into a contest intended to compare the quality of the research.
