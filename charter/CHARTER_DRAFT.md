@@ -1,4 +1,4 @@
-# Three-LLM bot contest: charter DRAFT v0.1 (29 Nov 2026). Demo accounts only. Not evidence, not advice, nothing here involves real money.
+# Three-LLM bot contest: charter DRAFT v0.2 (30 Nov 2026). Demo accounts only. Not evidence, not advice, nothing here involves real money.
 Purpose: a fun side project that also produces forward data. Each LLM (GLM 5.3, ChatGPT 6, Claude Sonnet 5.5) builds three bots: A forex, B commodities, C index. 12 weeks, winner = most total net R across its three bots. The PM decides everything; Claude is both player and referee, so scores are computed by script from the trade history and the PM can audit any number. 12 weeks is about 60 trading days: a contest, not proof of edge (a 55% hit rate needs about 784 trades to show at t 2.8).
 
 ## Accounts (set up by the PM; facts from the FxPro demo screen and FxPro's pages)
@@ -20,8 +20,14 @@ Primary: total net R over the three bots at the end of week 12. Reported alongsi
 ## Firewall and housekeeping
 These bots are exploratory and have no effect on Phase 1 or N. Any later analysis of their results for an edge is a new registration. Raw vendor data stays out of the public repo. Strategy ideas used must still follow the project's rules (demo only, no suggestion of real money).
 
+## Decisions made by the PM (30 Nov 2026)
+- Accounts: three FxPro cTrader demos, each GBP 100,000, hedging, leverage 1:30 (read by the connection test). The Pepperstone demo on the same token is never used.
+- Instruments: A = GBPUSD, B = XAUUSD, C = USNDAQ100 (exact names and lot minimums to be confirmed by the symbol scan).
+- Scoring: accepted as proposed, total net R over the three bots at week 12, with 5/3/1 points per slot (1st/2nd/3rd) for the league table. Start: the first Monday open after all specs are frozen; 12 weeks from there.
+- Build order and strategy picks: (1) GLM 5.3 builds and freezes its three bot specs first and picks any strategies it likes. (2) Claude reviews GLM's build, then builds its own three bots, each using a different strategy family from GLM's bot in the same slot. (3) ChatGPT 6 reviews both builds, then builds its own three, different from both in each slot. Each spec is committed and frozen before the next builder starts.
+- Reviews are advisory: the reviewer writes findings, the author may fix bugs before the freeze but may not change the strategy. A reviewer may not reuse an idea from the review in its own build.
+- "Different" means a different signal family per slot (for example breakout vs mean reversion vs trend vs time-of-day), checked by the referee against the frozen specs; the PM settles any dispute, because Claude is also a player.
+
 ## Open items for the PM
-1. Confirm each of the 3 demos has the same currency and balance, and note whether hedging is on.
-2. Send the symbol list per account for: EURUSD or GBPUSD, XAUUSD or an oil CFD, US100, US500, US30 (and any spot index).
-3. Confirm the start date and the points scheme; the 12 weeks run from the first trade of the first bot.
-4. Decide where the bots run (a machine on 24/5 with cTrader, or the Open API from outside) and who deploys them.
+1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
+2. Where the bots run (a machine on 24/5 with cTrader, or the Open API from outside) and who deploys them.
