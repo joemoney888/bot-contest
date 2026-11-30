@@ -37,6 +37,8 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - ChatGPT's slot B (30 Nov 2026): after the retry ChatGPT declined again (best rejected candidate: order-book absorption on broker depth, rejected as undefendable). Slot B has two entrants, GLM and Claude. Points for slot B and the effect on the total-R winner are for the PM to settle (see open items).
 
+- PM ruling (30 Nov 2026, 03:17 UTC): the winner is the LLM with the highest total R. Start date set by the PM: 30 Nov 2026, 08:00 GMT. Claude's note: on that date the runner library exists and is tested, but no bot is coded, no trading-scope token is in place and the bot v1.1 fixes are not in, so no bot can be live by 08:00 (see the reply in the chat for the options). Until the PM settles a go-live rule, R counts only from trades a bot actually places under its frozen spec.
+
 ## Open items for the PM
 0. Slot B points with two entrants (options: 5/3 and nothing for ChatGPT; or 5/3/1 with ChatGPT's empty slot as last with 0 R) and whether total R counts ChatGPT's empty bot as 0.
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
