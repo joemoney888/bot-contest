@@ -55,7 +55,7 @@ def _spec_from_meta(m, mod):
             "decide": mod.decide, "finalize": mod.finalize, "exit_tz": m["exit_tz"], "exit_time": _time(hh, mm),
             "max_hold": timedelta(minutes=m["max_hold_minutes"]) if m.get("max_hold_minutes") else None, "max_lots": m["max_lots"],
             "drift_guard": m.get("drift_guard", True)}
-    for opt in ("d1_days", "spread_cap", "exit_next_trading_day"):
+    for opt in ("d1_days", "spread_cap", "exit_next_trading_day", "entry_wait", "exit_wait"):
         if m.get(opt):
             spec[opt] = m[opt]
     return spec

@@ -63,7 +63,11 @@ def check_meta(meta, slot):
     if meta.get("drift_guard", True) not in (True, False): bad.append("drift_guard bool")
     ml = meta.get("max_lots", HARD_LOT_CAP[slot.upper()])
     if not (isinstance(ml, (int, float)) and 0 < ml <= HARD_LOT_CAP[slot.upper()]): bad.append("max_lots must be <= %s" % HARD_LOT_CAP[slot.upper()])
-    allowed = {"symbol", "period", "lookback_days", "d1_days", "max_per_day", "day_tz", "exit_tz", "exit_time", "exit_next_trading_day",
+    for f in ("entry_wait", "exit_wait"):                                  # STREAM-style bounded spread waits (see GLM-C): enter/exit at once if spread <= cap, else re-check; never skip
+        w = meta.get(f)
+        if w is not None and not (isinstance(w, dict) and set(w) == {"cap", "interval", "max"} and w["cap"] > 0 and 1 <= w["interval"] <= 30 and 0 < w["max"] <= 240):
+            bad.append("%s must be None or {cap>0, interval 1..30, max 1..240}" % f)
+    allowed = {"entry_wait", "exit_wait", "symbol", "period", "lookback_days", "d1_days", "max_per_day", "day_tz", "exit_tz", "exit_time", "exit_next_trading_day",
                "max_hold_minutes", "spread_cap", "drift_guard", "max_lots", "notes"}
     extra = set(meta) - allowed
     if extra: bad.append("unknown META keys: %s" % sorted(extra))

@@ -1,0 +1,22 @@
+name: path-guard
+# A pull request may only add or change strategy files in bots/<llm>/proposals/. Anything else (runner, workflows, config, charter, scores) fails this check.
+# Merge only green PRs. Fork PRs get no secrets.
+on:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check changed paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')
+          echo "$files"
+          bad=$(echo "$files" | grep -Ev '^bots/(claude|glm|chatgpt)/proposals/[abc]_v[0-9]+\.py$' || true)
+          if [ -n "$bad" ]; then echo "NOT ALLOWED:"; echo "$bad"; exit 1; fi

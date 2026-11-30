@@ -84,3 +84,10 @@ def test_retired_version_does_not_enter(monkeypatch):
     monkeypatch.setitem(bot_run.REGISTRY, "Claude-A-v1", spec)
     now = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
     assert asyncio.run(bot_run.run_bot(Link(), "Claude-A-v1", "Claude", 9004523, now, False)) == "RETIRED_VERSION"
+
+
+def test_entry_wait_meta_validated(tmp_path):
+    ok_src = GOOD.replace('"max_lots": 6}', '"max_lots": 6, "entry_wait": {"cap": 2.0, "interval": 5, "max": 120}}')
+    ok, probs = g.validate_file(str(write(tmp_path, "glm", "a_v2.py", ok_src))); assert ok, probs
+    bad_src = GOOD.replace('"max_lots": 6}', '"max_lots": 6, "entry_wait": {"cap": 2.0, "interval": 0, "max": 9000}}')
+    ok, probs = g.validate_file(str(write(tmp_path, "claude", "a_v2.py", bad_src))); assert not ok and any("entry_wait" in p for p in probs)
