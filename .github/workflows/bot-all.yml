@@ -1,0 +1,51 @@
+name: bot-all
+# Runs every registered bot once, one after another. Manual: pick a mode. Scheduled: every 5 minutes, mode from repo variable BOT_MODE (default dry).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "selfcheck, dry or live"
+        required: true
+        default: "dry"
+  schedule:
+    - cron: "*/5 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: bot-all
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ inputs.mode || vars.BOT_MODE || 'dry' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets pytest
+      - run: python -m pytest -q connector/tests runner/tests
+      - name: Run all bots
+        working-directory: runner
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        run: |
+          echo "mode=$MODE"
+          [ "$MODE" = "live" ] && export CONTEST_LIVE=1 || export CONTEST_LIVE=0
+          for L in Claude-A-v1 Claude-B-v1 Claude-C-v1 GLM-A-v1 GLM-B-v1 GLM-C-v1; do
+            case "$MODE" in
+              selfcheck) python bot_run.py "$L" --selfcheck || echo "$L FAILED" ;;
+              live) python bot_run.py "$L" --live || echo "$L FAILED" ;;
+              *) python bot_run.py "$L" || echo "$L FAILED" ;;
+            esac
+          done
+      - name: Commit event log
+        if: always()
+        run: |
+          git config user.name "bot-run"
+          git config user.email "actions@users.noreply.github.com"
+          git add logs/bot_events.csv || true
+          git diff --cached --quiet || (git commit -m "bot events" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done)
