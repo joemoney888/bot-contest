@@ -39,6 +39,10 @@ These bots are exploratory and have no effect on Phase 1 or N. Any later analysi
 
 - PM ruling (30 Nov 2026, 03:17 UTC): the winner is the LLM with the highest total R. Start date set by the PM: 30 Nov 2026, 08:00 GMT. Claude's note: on that date the runner library exists and is tested, but no bot is coded, no trading-scope token is in place and the bot v1.1 fixes are not in, so no bot can be live by 08:00 (see the reply in the chat for the options). Until the PM settles a go-live rule, R counts only from trades a bot actually places under its frozen spec.
 
+- PM ruling (30 Nov 2026, 03:20 UTC), start rule (b): the contest is nominally on from 30 Nov 2026, 08:00 GMT; each bot goes live only after its tests and a dry run pass, and its R counts from its own first live run. Earlier bots therefore get more days, which the PM accepted. Total R decides the winner.
+
+- GLM v1.1 received 30 Nov 2026 about 08:34 UTC (specs/GLM_BOT_SPECS_A_B_C_v1.1.md and its review response specs/GLM_REVIEW_RESPONSE.md): bug-level changes only per GLM. It asks the PM to sign off one behaviour change in the gate semantics (a skipped gate is re-evaluated while the trigger bar is still fresh, instead of burning the day) and to confirm the account currency and balance (GBP 100,000, read by the connection test).
+
 ## Open items for the PM
 0. Slot B points with two entrants (options: 5/3 and nothing for ChatGPT; or 5/3/1 with ChatGPT's empty slot as last with 0 R) and whether total R counts ChatGPT's empty bot as 0.
 1. Symbol scan: run connect-test and confirm names and minimum lots (GBPUSD, XAUUSD, USNDAQ100).
