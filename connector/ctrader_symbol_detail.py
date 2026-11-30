@@ -26,6 +26,8 @@ async def main():
         for s in hit[:3]:
             print("LIGHT", json.dumps(s)[:400])
             full = (await link.call(2116, {"ctidTraderAccountId": aid, "symbolId": [s["symbolId"]]}, 2117)).get("symbol", [{}])[0]
+            for h in full.get("holiday", []):
+                print("HOLIDAY", json.dumps(h)[:400])
             for k_, v in full.items():
                 sv = json.dumps(v)
                 print("FULL", k_, sv[:160])
