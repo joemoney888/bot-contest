@@ -35,12 +35,13 @@ jobs:
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
           echo "mode=$MODE"
+          # MODE=live is staged: each bot goes live only when its LLM's start time in config/live_bots.json has passed (GLM, then Claude, then ChatGPT)
           [ "$MODE" = "live" ] && export CONTEST_LIVE=1 || export CONTEST_LIVE=0
           LABELS=$(python -c "import sys; sys.path.insert(0,'../bots'); from registry import REGISTRY; print(' '.join(sorted(REGISTRY)))")
           for L in $LABELS; do
             case "$MODE" in
               selfcheck) python bot_run.py "$L" --selfcheck || echo "$L FAILED" ;;
-              live) python bot_run.py "$L" --live || echo "$L FAILED" ;;
+              live) if [ "$(python live_gate.py "$L")" = "live" ]; then python bot_run.py "$L" --live || echo "$L FAILED"; else python bot_run.py "$L" || echo "$L FAILED (dry, not yet staged live)"; fi ;;
               *) python bot_run.py "$L" || echo "$L FAILED" ;;
             esac
           done
