@@ -1,0 +1,54 @@
+name: research-loop
+# Research bot: collect new bars, search strategies, update the paper leaderboard. Paper only: no orders, no account. Self-chains every 30 minutes
+# (GitHub's cron is unreliable); the cron is a restart backstop. Separate from the contest bots, BF and BFG.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 * * * *"
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: research-loop
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets numpy pytest
+      - run: python -m pytest -q research/tests
+      - name: Refresh symbols (daily) and new bars
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        working-directory: research
+        continue-on-error: true
+        run: |
+          if [ -z "$(find data/symbols.json -mmin -1200 2>/dev/null)" ]; then python collect.py symbols; fi
+          python collect.py bars H1
+      - name: Search (about 20 minutes)
+        working-directory: research
+        run: python search.py 1200 H1
+      - name: Paper trade and leaderboard
+        working-directory: research
+        run: python paper.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add research/data research/out || true
+          git diff --cached --quiet || (git commit -m "research update" && for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 4; done)
+      - name: Chain the next cycle
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(cat research/STOP 2>/dev/null)" = "stop" ] && { echo stopped; exit 0; }
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/research-loop.yml/dispatches" -f ref=main

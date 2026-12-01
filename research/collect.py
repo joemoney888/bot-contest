@@ -138,9 +138,15 @@ async def main(argv):
         if mode == "symbols":
             syms = await list_symbols(link, aid)
             sp = await snapshot_spreads(link, aid, [s for s in syms if s["enabled"]])
+            try:
+                old = {x["id"]: x for x in json.load(open(SYMS))["symbols"]}
+            except Exception:
+                old = {}
             for s in syms:
                 if s["id"] in sp:
                     s["bid"], s["ask"] = sp[s["id"]]
+                elif "bid" in old.get(s["id"], {}):                       # market shut: keep the last known quote so the universe does not shrink
+                    s["bid"], s["ask"] = old[s["id"]]["bid"], old[s["id"]]["ask"]
             json.dump({"as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "symbols": syms}, open(SYMS, "w"), indent=0)
             cats = {}
             for s in syms:
