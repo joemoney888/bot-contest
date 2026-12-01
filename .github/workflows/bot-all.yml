@@ -17,8 +17,6 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    env:
-      MODE: ${{ inputs.mode || vars.BOT_MODE || 'dry' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,6 +32,8 @@ jobs:
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
+          # mode: manual input wins; otherwise config/bot_mode (a repo file, since repo variables are not settable from the session); default dry
+          MODE="${{ inputs.mode }}"; [ -z "$MODE" ] && MODE=$(cat ../config/bot_mode 2>/dev/null || echo dry); [ -z "$MODE" ] && MODE=dry
           echo "mode=$MODE"
           # MODE=live is staged: each bot goes live only when its LLM's start time in config/live_bots.json has passed (GLM, then Claude, then ChatGPT)
           [ "$MODE" = "live" ] && export CONTEST_LIVE=1 || export CONTEST_LIVE=0
