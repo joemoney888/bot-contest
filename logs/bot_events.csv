@@ -17,3 +17,4 @@ ts_utc,label,code,detail
 2026-12-01T15:05:45Z,Claude-C-v2,ORDER_DRY_RUN,side=BUY lots=7.95 stop=81.88000 target=81.88 branch=FALLBACK
 2026-12-01T15:10:45Z,Claude-C-v2,ORDER_DRY_RUN,side=BUY lots=7.95 stop=81.78000 target=81.78 branch=FALLBACK
 2026-12-01T15:15:51Z,Claude-C-v2,ORDER_DRY_RUN,side=SELL lots=7.98 stop=81.46000 target=81.46 branch=FALLBACK
+2026-12-01T15:20:51Z,Claude-C-v2,PRICE_DRIFT_SKIP,
