@@ -57,6 +57,15 @@ def decode(tb):
             low / PRICE_SCALE, (low + tb.get("deltaClose", 0)) / PRICE_SCALE, int(tb.get("volume", 0)))
 
 
+import re
+DATED = re.compile(r"_[FGHJKMNQUVXZ]\d\d$")      # dated futures contracts (#Cocoa_H27): expiries fragment history, so they are left out
+
+
+def universe(symbols):
+    """Spot/CFD instruments that are enabled and quoting; dated futures contracts excluded."""
+    return [s for s in symbols if s.get("enabled", True) and "bid" in s and not DATED.search(s.get("name") or "")]
+
+
 async def connect(ws):
     link = c.Link(ws)
     need = ["CTRADER_CLIENT_ID", "CTRADER_CLIENT_SECRET", "CTRADER_ACCESS_TOKEN"]
@@ -141,7 +150,7 @@ async def main(argv):
         if mode == "bars":
             pers = argv[1].split(",")
             limit = int(argv[2]) if len(argv) > 2 else 10 ** 6
-            syms = [s for s in json.load(open(SYMS))["symbols"] if s["enabled"] and "bid" in s][:limit]
+            syms = universe(json.load(open(SYMS))["symbols"])[:limit]
             now_ms = int(time.time() * 1000)
             t0 = time.time(); n_all = 0
             for per in pers:

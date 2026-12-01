@@ -20,3 +20,8 @@ def test_roundtrip(tmp_path, monkeypatch):
     c.write_bars("#USNDAQ100", "H1", [(1, 1.0, 2.0, 0.5, 1.5, 3)])
     assert c.read_bars("#USNDAQ100", "H1") == [(1, 1.0, 2.0, 0.5, 1.5, 3)]
     assert c.safe("#USNDAQ100") == "_USNDAQ100"
+
+
+def test_universe_drops_dated_futures_and_unquoted():
+    S = [{"name": "EURUSD", "bid": 1, "ask": 1.1}, {"name": "#Cocoa_H27", "bid": 1, "ask": 2}, {"name": "ZINC"}, {"name": "#USNDAQ100", "bid": 1, "ask": 2}]
+    assert [s["name"] for s in c.universe(S)] == ["EURUSD", "#USNDAQ100"]
