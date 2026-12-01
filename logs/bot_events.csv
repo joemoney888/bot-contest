@@ -9,3 +9,4 @@ ts_utc,label,code,detail
 2026-12-01T10:55:36Z,Claude-A-v2,ORDER_DRY_RUN,side=BUY lots=3.27 stop=0.00200 target=0.002 branch=FALLBACK
 2026-12-01T11:30:50Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.61 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
 2026-12-01T14:15:52Z,GLM-B-v2,RUNNER_FAULT,RuntimeError
+2026-12-01T14:20:55Z,GLM-B-v2,RUNNER_FAULT,RuntimeError
