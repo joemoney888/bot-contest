@@ -97,7 +97,7 @@ async def symbol_info(link, aid, names):
     out = {}
     for name, sid in ids.items():
         full = (await link.call(SYMBOL_BY_ID_REQ, {"ctidTraderAccountId": aid, "symbolId": [sid]}, SYMBOL_BY_ID_RES)).get("symbol", [{}])[0]
-        out[name] = {"id": sid, "lotSize": full["lotSize"], "minVolume": full["minVolume"], "stepVolume": full["stepVolume"]}
+        out[name] = {"id": sid, "lotSize": full["lotSize"], "minVolume": full["minVolume"], "stepVolume": full["stepVolume"], "digits": full.get("digits")}
     return out
 
 
@@ -168,6 +168,11 @@ async def run_bot(link, label, llm, aid, now, live=False):
     fin = spec["finalize"](sig, fill)
     if fin is None:
         log_event(label, "FINALIZE_SKIP"); return "FINALIZE_SKIP"
+    if s.get("digits") is not None:                                   # distances must not be finer than the instrument's price precision
+        fin = dict(fin)
+        fin["stop_distance"] = float(sizing.round_distance(fin["stop_distance"], s["digits"]))
+        if fin.get("target_distance") is not None:
+            fin["target_distance"] = float(sizing.round_distance(fin["target_distance"], s["digits"]))
     if spec.get("drift_guard", True) and abs(fill - sig["trigger_close"]) > fin.get("drift_max", 0.25 * fin["stop_distance"]):
         log_event(label, "PRICE_DRIFT_SKIP"); return "PRICE_DRIFT_SKIP"
     vpp = sizing.value_per_price_gbp(s["lotSize"] // 100, "USD", (gb + ga) / 2)

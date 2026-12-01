@@ -143,3 +143,10 @@ def test_fetch_all_pages_back_until_done():
 def test_config_loads_four_digits_only():
     cfg = k.load_config()
     assert all(len(cfg[l]) == 4 for l in k.LLMS)
+
+
+def test_round_distance_to_symbol_digits():
+    assert sizing.round_distance(7.2345, 2) == Decimal("7.23")
+    assert sizing.round_distance(0.0025, 5) == Decimal("0.00250")
+    assert sizing.round_distance(0.0000001, 2) == Decimal("0.01")          # never below one tick
+    assert sizing.relative(float(sizing.round_distance(7.2345, 2))) == 723000

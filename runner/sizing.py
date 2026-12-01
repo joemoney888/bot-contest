@@ -1,5 +1,5 @@
 """Position sizing: lots = floor_to_step(500 / (stop_distance x value per 1.0 price move per lot, in GBP))."""
-from decimal import Decimal, ROUND_DOWN
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 import contest_config as k
 
 
@@ -31,3 +31,11 @@ def volume_for(lots, lot_size, min_volume, step_volume):
 def relative(distance_price):
     """Stop or target distance in the Open API's 1/100000 of a price unit."""
     return int(round(Decimal(str(distance_price)) * 100000))
+
+
+def round_distance(distance, digits):
+    """Round a stop/target distance to the symbol's price precision (a relative stop finer than the instrument's digits can be rejected).
+    Never returns less than one price tick."""
+    q = Decimal(1).scaleb(-int(digits))
+    d = Decimal(str(distance)).quantize(q, rounding=ROUND_HALF_UP)
+    return d if d >= q else q
