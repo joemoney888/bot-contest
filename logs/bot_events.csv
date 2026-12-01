@@ -12,3 +12,4 @@ ts_utc,label,code,detail
 2026-12-01T14:20:55Z,GLM-B-v2,RUNNER_FAULT,RuntimeError
 2026-12-01T14:26:06Z,GLM-B-v2,ORDER_SENT,side=SELL lots=0.37 stop=17.36000 target=43.39 branch=V1_TRIGGER_atr
 2026-12-01T14:35:44Z,Claude-C-v2,ORDER_DRY_RUN,side=SELL lots=8.00 stop=81.48000 target=98.8 branch=
+2026-12-01T14:50:31Z,ChatGPT-C-v1,PRICE_DRIFT_SKIP,
