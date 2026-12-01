@@ -1,4 +1,4 @@
-# Research bot (separate from the contest, BF and BFG)
+# Ami: the research bot (separate from the contest, BF and BFG). See AMI.md for how to use it.
 
 Paper-trades many instruments, searches strategy templates with walk-forward out-of-sample scoring, and logs every simulated trade.
 It places NO orders and has no account. Free data only: cTrader price history from the FxPro demo feed (read-only) and Alpha Vantage's free tier.
