@@ -28,3 +28,4 @@ ts_utc,label,code,detail
 2026-12-01T16:15:43Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=16.78000 target=16.78 branch=FALLBACK
 2026-12-01T16:20:40Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=16.78000 target=16.78 branch=FALLBACK
 2026-12-01T16:25:46Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=16.78000 target=16.78 branch=FALLBACK
+2026-12-01T20:46:04Z,GLM-B-v2,TIME_EXIT,"""sent"""
