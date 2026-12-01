@@ -3,8 +3,9 @@ then verifies nothing is left. Orders cannot fill: the limit sits 4% on the wron
 is attached, and the script refuses anything within 2% of the market. No market orders. Dry unless --live AND CONTEST_LIVE=1."""
 import asyncio, json, os, sys, time as _time
 from decimal import Decimal
+import bot_run as b                          # sets sys.path for the connector
 import ctrader_read as c
-import contest_config as k, safety, bot_run as b
+import contest_config as k, safety
 
 LLM = "Claude"                                # hard-wired: this test never touches another account
 SLOTS = {"A": "Claude-A-v2", "B": "Claude-B-v2", "C": "Claude-C-v2"}
