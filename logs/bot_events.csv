@@ -24,3 +24,4 @@ ts_utc,label,code,detail
 2026-12-01T15:55:38Z,Claude-B-v2,ORDER_DRY_RUN,side=BUY lots=0.37 stop=17.54000 target=32.05 branch=
 2026-12-01T16:00:57Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=17.12000 target=17.12 branch=FALLBACK
 2026-12-01T16:05:42Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=17.12000 target=17.12 branch=FALLBACK
+2026-12-01T16:10:45Z,Claude-B-v2,ORDER_DRY_RUN,side=SELL lots=0.38 stop=17.12000 target=17.12 branch=FALLBACK
