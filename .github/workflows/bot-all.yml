@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "selfcheck, dry or live"
-        required: true
-        default: "dry"
+        description: "selfcheck, dry or live. Leave empty to use config/bot_mode (the self-dispatch chain does)"
+        required: false
+        default: ""
   schedule:
     - cron: "*/5 * * * *"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: bot-all
   cancel-in-progress: false
@@ -52,3 +53,11 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add logs/bot_events.csv || true
           git diff --cached --quiet || (git commit -m "bot events" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done)
+      - name: Chain the next run on the next 5-minute boundary (GitHub's cron fires only every 1-2 hours; a self-dispatch is not throttled; the cron stays as a restart backstop)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat config/bot_mode 2>/dev/null)" = "stop" ]; then echo "bot_mode=stop: chain ends"; exit 0; fi
+          now=$(date +%s); next=$(( (now / 300 + 1) * 300 + 5 )); sleep $(( next - now ))
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/bot-all.yml/dispatches" -f ref=main
