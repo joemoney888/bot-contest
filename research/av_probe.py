@@ -1,5 +1,5 @@
 """Three-request probe of what this Alpha Vantage key can do (free allowance is 25 requests/day). Prints shapes and messages only, never the key."""
-import os, sys, json, urllib.request, urllib.parse
+import os, sys, json, time, urllib.request, urllib.parse
 BASE = "https://www.alphavantage.co/query"
 
 
@@ -23,4 +23,4 @@ def call(params):
 for name, p in [("daily SPY", {"function": "TIME_SERIES_DAILY", "symbol": "SPY", "outputsize": "compact"}),
                 ("realtime options SPY", {"function": "REALTIME_OPTIONS", "symbol": "SPY"}),
                 ("historical options SPY", {"function": "HISTORICAL_OPTIONS", "symbol": "SPY", "date": "2026-11-20"})]:
-    print("%-24s %s" % (name, call(p)))
+    print("%-24s %s" % (name, call(p))); time.sleep(3)             # free keys allow about 1 request per second
