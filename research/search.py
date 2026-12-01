@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 POP = os.path.join(OUT, "population.json")
 MIN_N = 40
+VERSION = 2             # bump to discard a stored population produced by an older (flawed) scoring
 
 
 def load_universe(per="H1"):
@@ -95,9 +96,12 @@ def short(g):
 
 def load_pop():
     try:
-        return json.load(open(POP))
+        st = json.load(open(POP))
+        if st.get("version") == VERSION:
+            return st
     except Exception:
-        return {"tested": 0, "generation": 0, "top": [], "seen": [], "champion": None, "history": []}
+        pass
+    return {"version": VERSION, "tested": 0, "generation": 0, "top": [], "seen": [], "champion": None, "history": []}
 
 
 def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):

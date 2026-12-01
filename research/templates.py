@@ -103,8 +103,13 @@ def space(tpl):
     return dict(TEMPLATES[tpl][1], **COMMON)
 
 
+WARMUP = 150            # bars ignored at the start of every series: EMA/RSI/ATR are not settled yet (found via chart review: a +21 R jump at the left edge)
+
+
 def signals(tpl, arrays, p):
     side, stop = TEMPLATES[tpl][0](arrays, p)
+    side = np.array(side, copy=True)
     if p.get("fade"):
         side = -side
+    side[:WARMUP] = 0
     return side, stop

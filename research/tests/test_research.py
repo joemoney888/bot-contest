@@ -40,3 +40,12 @@ def test_no_lookahead_in_templates():
 def test_stats_empty_and_t():
     assert bt.stats([])["n"] == 0
     assert bt.stats([1, 1, -1, 1])["mean"] == 0.5
+
+
+def test_warmup_zeroed():
+    d = series()
+    for name in tp.TEMPLATES:
+        p = {k: (lo + hi) / 2 for k, (lo, hi, kind) in tp.space(name).items()}
+        p = {k: (int(v) if tp.space(name)[k][2] == "i" else v) for k, v in p.items()}
+        side, _ = tp.signals(name, d, p)
+        assert not side[:tp.WARMUP].any(), name
