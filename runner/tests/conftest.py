@@ -12,3 +12,14 @@ def _events_to_tmp(tmp_path, monkeypatch):
         monkeypatch.setattr(bot_run, "EVENTS", str(tmp_path / "events.csv"))
     except ImportError:
         pass
+
+
+@pytest.fixture(autouse=True)
+def _all_versions_active(monkeypatch):
+    """Tests must not depend on which self-written versions happen to be promoted: treat every registered bot as the active version."""
+    try:
+        import bot_run
+        for lab, sp in bot_run.REGISTRY.items():
+            monkeypatch.setitem(bot_run.REGISTRY, lab, dict(sp, active=True))
+    except ImportError:
+        pass

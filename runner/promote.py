@@ -1,7 +1,7 @@
 """Auto-promote self-written strategies. For every file in bots/<llm>/proposals/: run the gate (runner/strategy_gate.py); pass -> bots/<llm>/live/ (the bot goes live as
 a new version at the next run, no human review); fail -> bots/rejected/ with a .reason.txt. Version must be higher than the bot's current latest.
 Usage: python promote.py   (run from the repo root or runner/; the workflow commits the result)"""
-import os, re, shutil, sys
+import json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import strategy_gate as g
@@ -49,6 +49,27 @@ def promote_all(bots=BOTS, validate=g.validate_file):
     return results
 
 
+def rollback(bots=BOTS, state=os.path.join(HERE, "..", ".promoted.json"), reason="full test suite failed after promotion"):
+    """Move files promoted in the last run back out to bots/rejected (used when the post-promotion test run fails)."""
+    if not os.path.exists(state):
+        return []
+    moved = []
+    for folder, fn in json.load(open(state)):
+        live = os.path.join(bots, folder, "live", fn)
+        if os.path.exists(live):
+            os.makedirs(os.path.join(bots, "rejected"), exist_ok=True)
+            dest = os.path.join(bots, "rejected", "%s_%s" % (folder, fn))
+            shutil.move(live, dest); open(dest + ".reason.txt", "w").write(reason + "\n"); moved.append((folder, fn))
+    os.remove(state)
+    return moved
+
+
 if __name__ == "__main__":
-    for r in promote_all():
-        print(*r)
+    if "--rollback" in sys.argv:
+        for r in rollback():
+            print("ROLLED BACK", *r)
+    else:
+        res = promote_all()
+        json.dump([(f, n) for f, n, s, _ in res if s == "PROMOTED"], open(os.path.join(HERE, "..", ".promoted.json"), "w"))
+        for r in res:
+            print(*r)

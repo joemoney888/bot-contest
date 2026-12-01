@@ -91,3 +91,11 @@ def test_entry_wait_meta_validated(tmp_path):
     ok, probs = g.validate_file(str(write(tmp_path, "glm", "a_v2.py", ok_src))); assert ok, probs
     bad_src = GOOD.replace('"max_lots": 6}', '"max_lots": 6, "entry_wait": {"cap": 2.0, "interval": 0, "max": 9000}}')
     ok, probs = g.validate_file(str(write(tmp_path, "claude", "a_v2.py", bad_src))); assert not ok and any("entry_wait" in p for p in probs)
+
+def test_rollback_moves_promoted_files_to_rejected(tmp_path):
+    write(tmp_path, "glm", "a_v2.py", GOOD)
+    res = promote.promote_all(str(tmp_path)); assert res[0][2] == "PROMOTED"
+    import json
+    state = tmp_path / "state.json"; state.write_text(json.dumps([("glm", "a_v2.py")]))
+    moved = promote.rollback(str(tmp_path), str(state))
+    assert moved == [("glm", "a_v2.py")] and not (tmp_path / "glm" / "live" / "a_v2.py").exists() and (tmp_path / "rejected" / "glm_a_v2.py.reason.txt").exists()
