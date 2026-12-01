@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "runner"))
 from indicators import closed_bars, atr_wilder, local, LONDON, NEW_YORK
 
 PIP = 0.0001
-NO_ENTRY_C = {date(2026, 12, 24), date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15)}   # ChatGPT's frozen table (check vs NYSE)
+NO_ENTRY_C = {date(2026, 12, 24), date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15), date(2027, 3, 26)}   # ChatGPT frozen table + Good Friday 26 Mar 2027 (NYSE-confirmed; ChatGPT round 2 correction)
 
 
 def _close(b, minutes): return b["t"] + timedelta(minutes=minutes)

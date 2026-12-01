@@ -92,3 +92,9 @@ def test_c_holiday_and_missing_opening_bars():
 def test_registry_exit_times_and_labels():
     assert REGISTRY["ChatGPT-A-v1"]["exit_time"].hour == 12 and REGISTRY["ChatGPT-C-v1"]["exit_time"].hour == 15
     assert "ChatGPT-B-v1" not in REGISTRY
+
+
+def test_good_friday_2027_blocked():
+    from datetime import date
+    import chatgpt_bots as g
+    assert date(2027, 3, 26) in g.NO_ENTRY_C
