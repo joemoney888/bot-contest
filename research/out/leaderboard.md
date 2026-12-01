@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-01 23:27 UTC. Generation 4754, 102171 strategies tested over 90 instruments. 
-Multiple-testing note: with 102171 candidates tried, a single in-sample result needs |t| of about 4.8 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-01 23:48 UTC. Generation 5615, 119191 strategies tested over 90 instruments. 
+Multiple-testing note: with 119191 candidates tried, a single in-sample result needs |t| of about 4.8 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
@@ -12,8 +12,8 @@ Multiple-testing note: with 102171 candidates tried, a single in-sample result n
 | 6 | rsi_rev {"n": 13, "lo": 21.263, "k_atr": 0.875, "tgt": 0.0, "hold": 60, "fade": 0, "htf": 1, "htf_w": 3} | 41 / +0.532 | 35 / +1.655 | 18 / +0.319 | 0 / +0.000 | +0.00 |
 | 7 | rsi_rev {"n": 11, "lo": 18.836, "k_atr": 0.875, "tgt": 0.0, "hold": 53, "fade": 0, "htf": 1, "htf_w": 3} | 53 / +0.524 | 46 / +0.614 | 22 / -0.896 | 0 / +0.000 | +0.00 |
 | 8 | rsi_rev {"n": 14, "lo": 23.524, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 46 / +0.514 | 36 / +2.255 | 13 / +0.068 | 0 / +0.000 | +0.00 |
-| 9 | rsi_rev {"n": 14, "lo": 22.549, "k_atr": 0.875, "tgt": 0.0, "hold": 60, "fade": 0, "htf": 1, "htf_w": 3} | 41 / +0.499 | 33 / +2.622 | 17 / +0.369 | 0 / +0.000 | +0.00 |
-| 10 | rsi_rev {"n": 13, "lo": 21.808, "k_atr": 1.353, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 43 / +0.494 | 30 / +1.235 | 12 / +0.215 | 0 / +0.000 | +0.00 |
-| 11 | rsi_rev {"n": 10, "lo": 17.485, "k_atr": 1.376, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 56 / +0.467 | 32 / +0.547 | 18 / -0.354 | 0 / +0.000 | +0.00 |
+| 9 | rsi_rev {"n": 13, "lo": 21.752, "k_atr": 0.875, "tgt": 0.0, "hold": 53, "fade": 0, "htf": 1, "htf_w": 3} | 52 / +0.512 | 42 / +1.329 | 21 / -0.448 | 0 / +0.000 | +0.00 |
+| 10 | rsi_rev {"n": 14, "lo": 22.549, "k_atr": 0.875, "tgt": 0.0, "hold": 60, "fade": 0, "htf": 1, "htf_w": 3} | 41 / +0.499 | 33 / +2.622 | 17 / +0.369 | 0 / +0.000 | +0.00 |
+| 11 | rsi_rev {"n": 13, "lo": 21.808, "k_atr": 1.353, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 43 / +0.494 | 30 / +1.235 | 12 / +0.215 | 0 / +0.000 | +0.00 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
