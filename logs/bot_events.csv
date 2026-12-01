@@ -10,3 +10,4 @@ ts_utc,label,code,detail
 2026-12-01T11:30:50Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.61 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
 2026-12-01T14:15:52Z,GLM-B-v2,RUNNER_FAULT,RuntimeError
 2026-12-01T14:20:55Z,GLM-B-v2,RUNNER_FAULT,RuntimeError
+2026-12-01T14:26:06Z,GLM-B-v2,ORDER_SENT,side=SELL lots=0.37 stop=17.36000 target=43.39 branch=V1_TRIGGER_atr
