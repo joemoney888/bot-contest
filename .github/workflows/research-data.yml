@@ -1,0 +1,49 @@
+name: research-data
+# Research bot data collection. Read-only against the FxPro demo feed; places no orders. Separate from the contest bots.
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "symbols | bars"
+        required: true
+        default: "symbols"
+      periods:
+        description: "for bars: e.g. D1,H1,M15"
+        required: false
+        default: "D1,H1"
+      max_symbols:
+        description: "for bars: cap on symbols (testing)"
+        required: false
+        default: "1000"
+permissions:
+  contents: write
+concurrency:
+  group: research-data
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install websockets pytest
+      - run: python -m pytest -q research/tests
+      - name: Collect
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+        working-directory: research
+        run: |
+          if [ "${{ inputs.what }}" = "symbols" ]; then python collect.py symbols
+          else python collect.py bars "${{ inputs.periods }}" "${{ inputs.max_symbols }}"; fi
+      - name: Commit data
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add research/data || true
+          git diff --cached --quiet || (git commit -m "research data" && for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 4; done)
