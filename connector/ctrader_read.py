@@ -46,6 +46,9 @@ class Link:
                 raise RuntimeError("API error %s: %s" % (p.get("errorCode"), p.get("description")))
             if msg.get("clientMsgId") == mid or pt == want:
                 if pt != want:
+                    p = msg.get("payload", {})
+                    if pt == 2132:                                  # ProtoOAOrderErrorEvent: the broker rejected the order
+                        raise RuntimeError("ORDER_REJECTED %s: %s" % (p.get("errorCode"), str(p.get("description"))[:200]))
                     raise RuntimeError("unexpected payloadType %s" % pt)
                 return msg.get("payload", {})
 

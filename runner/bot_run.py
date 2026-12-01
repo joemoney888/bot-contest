@@ -225,7 +225,7 @@ async def main(argv):
         print(label, code, "(live)" if live else "(dry run)")
         return 0
     except Exception as e:  # never include secrets in the message
-        log_event(label, "RUNNER_FAULT", type(e).__name__)             # runner-side fault: that day is exempt from the idle-day deduction
+        log_event(label, "RUNNER_FAULT", ("%s: %s" % (type(e).__name__, e))[:160].replace(",", ";"))             # runner-side fault: that day is exempt from the idle-day deduction
         print("run error:", type(e).__name__, str(e)[:200]); return 1
 
 
