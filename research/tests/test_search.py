@@ -19,3 +19,10 @@ def test_crossover_and_key_stable():
     c = se.crossover(a, b)
     assert all(c["p"][k] in (a["p"][k], b["p"][k]) for k in a["p"])
     assert se.short(a) == se.short(dict(a, tf="H1"))               # tf tag must not change identity
+
+
+def test_niche_merges_stop_target_clones_and_veto():
+    a = {"tpl": "momentum", "p": {"n": 17, "thr": 5.967, "k_atr": 3.6, "tgt": 4.0, "hold": 21, "fade": 1}}
+    b = {"tpl": "momentum", "p": {"n": 17, "thr": 5.967, "k_atr": 3.1, "tgt": 3.7, "hold": 20, "fade": 1}}
+    assert se.niche(a) == se.niche(b)
+    assert se.vetoed({"hold": {"n": 100, "mean": -0.2}}) and not se.vetoed({"hold": {"n": 10, "mean": -0.2}}) and not se.vetoed({"hold": {"n": 100, "mean": 0.1}})

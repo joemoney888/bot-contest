@@ -78,6 +78,16 @@ def key(g):
     return json.dumps({"tpl": g["tpl"], "p": g["p"]}, sort_keys=True)
 
 
+def niche(g):
+    core = {k: (round(v, 0) if isinstance(v, float) else v) for k, v in g["p"].items() if k not in ("k_atr", "tgt", "hold")}
+    return g["tpl"] + json.dumps(core, sort_keys=True)
+
+
+def vetoed(x):
+    """Holdout veto: a candidate whose untouched holdout is clearly negative is not promoted (the holdout is never used to rank, only to refuse)."""
+    return x["hold"]["n"] >= 30 and x["hold"]["mean"] <= 0
+
+
 def short(g):
     import hashlib
     return hashlib.md5(key(g).encode()).hexdigest()[:10]
@@ -117,7 +127,10 @@ def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
             res = evaluate(U, g, cut)
             if res["fit"] > -9:
                 st["top"].append({"g": g, **res, "found_ms": window[1]})
-        st["top"] = sorted({key(x["g"]): x for x in st["top"]}.values(), key=lambda x: -x["fit"])[:pop_k]
+        best = {}
+        for x in sorted(st["top"], key=lambda x: -x["fit"]):                 # diversity: one entry per template + core parameters (stop/target tweaks of one idea are clones)
+            best.setdefault(niche(x["g"]), x)
+        st["top"] = sorted(best.values(), key=lambda x: -x["fit"])[:pop_k]
         st["generation"] += 1
         if time.time() > t_end:
             break
@@ -125,7 +138,11 @@ def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
     if st["top"]:
         best = st["top"][0]
         ch = st["champion"]
-        if best["fit"] > 0 and (ch is None or best["fit"] > ch["fit"] + 0.02):
+        if ch is not None and vetoed(ch):
+            st["champion"] = ch = None                                      # demote a champion the holdout contradicts
+        cand = next((x for x in st["top"] if not vetoed(x)), None)
+        best = cand or best
+        if cand and best["fit"] > 0 and (ch is None or best["fit"] > ch["fit"] + 0.02):
             st["champion"] = {**best, "since_ms": int(window[1]), "promoted": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             st["history"].append({"at": st["champion"]["promoted"], "g": best["g"], "fit": best["fit"], "hold": best["hold"], "tested": st["tested"]})
     st["window"] = window; st["cut"] = [float(x) for x in cut]
