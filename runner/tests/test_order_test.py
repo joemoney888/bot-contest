@@ -20,3 +20,4 @@ def test_refuses_near_market(monkeypatch):
 
 def test_account_is_claude_only():
     assert t.LLM == "Claude" and all(v.startswith("Claude-") for v in t.SLOTS.values())
+    assert set(t.LABELS) == {"Claude", "GLM", "ChatGPT"} and "B" not in t.LABELS["ChatGPT"]

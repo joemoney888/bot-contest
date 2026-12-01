@@ -6,6 +6,14 @@ on:
         description: "dry (plan only, send nothing) or live (places far-from-market LIMIT orders on the Claude demo account, reads back, cancels)"
         required: true
         default: "dry"
+      llm:
+        description: "Account: GLM, Claude or ChatGPT"
+        required: true
+        default: "Claude"
+      action:
+        description: "place (leave open, visible in cTrader, expires after 4h) or cancel (remove the test orders)"
+        required: true
+        default: "place"
       slots:
         description: "Which slots, e.g. ABC"
         required: true
@@ -32,5 +40,9 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CONTEST_LIVE: ${{ inputs.mode == 'live' && '1' || '0' }}
+          TEST_LLM: ${{ inputs.llm }}
+          TEST_KEEP: ${{ inputs.action == 'place' && '1' || '0' }}
         run: |
-          if [ "${{ inputs.mode }}" = "live" ]; then python order_test.py "${{ inputs.slots }}" --live; else python order_test.py "${{ inputs.slots }}"; fi
+          if [ "${{ inputs.action }}" = "cancel" ]; then python order_test.py "${{ inputs.slots }}" --cancel
+          elif [ "${{ inputs.mode }}" = "live" ]; then python order_test.py "${{ inputs.slots }}" --live
+          else python order_test.py "${{ inputs.slots }}"; fi

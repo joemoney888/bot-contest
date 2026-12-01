@@ -7,11 +7,16 @@ import bot_run as b                          # sets sys.path for the connector
 import ctrader_read as c
 import contest_config as k, safety
 
-LLM = "Claude"                                # hard-wired: this test never touches another account
-SLOTS = {"A": "Claude-A-v2", "B": "Claude-B-v2", "C": "Claude-C-v2"}
+LABELS = {"Claude": {"A": "Claude-A-v2", "B": "Claude-B-v2", "C": "Claude-C-v2"},
+          "GLM": {"A": "GLM-A-v2", "B": "GLM-B-v2", "C": "GLM-C-v2"},
+          "ChatGPT": {"A": "ChatGPT-A-v1", "C": "ChatGPT-C-v1"}}          # ChatGPT slot B is empty
+LLM = os.environ.get("TEST_LLM", "Claude")    # one account per run, picked by the workflow; never Pepperstone (the account is chosen by its 4-digit tail)
+assert LLM in LABELS
+SLOTS = LABELS[LLM]
+KEEP = os.environ.get("TEST_KEEP") == "1"     # leave the orders open (visible in cTrader) until the GTD expiry
+EXPIRY_MS = int(os.environ.get("TEST_EXPIRY_HOURS", "4")) * 3600 * 1000
 OFFSET = 0.04                                 # limit price 4% away from the market
 MIN_OFFSET = 0.02                             # hard refusal below this
-EXPIRY_MS = 10 * 60 * 1000
 ORDER_LIMIT, TIF_GTD = 2, 1
 CANCEL_REQ = 2108
 EX_ACCEPTED, EX_FILLED, EX_CANCELLED, EX_REJECTED = 2, 3, 5, 7
@@ -48,7 +53,7 @@ async def cancel_all_tests(link, aid):
     orders, _ = await my_orders(link, aid)
     n = 0
     for o in orders:
-        if str(o.get("clientOrderId", "")).startswith("TEST-") or str(o.get("tradeData", {}).get("label", "")).startswith("Claude-"):
+        if str(o.get("clientOrderId", "")).startswith("TEST-"):
             await link.call(CANCEL_REQ, {"ctidTraderAccountId": aid, "orderId": o["orderId"]}, k.EXECUTION_EVENT); n += 1
     return n
 
@@ -67,7 +72,7 @@ async def test_slot(link, aid, slot, live):
     req = {"payloadType": k.NEW_ORDER_REQ, "payload": {
         "ctidTraderAccountId": aid, "symbolId": sid, "orderType": ORDER_LIMIT, "tradeSide": k.SIDE_BUY if side == "BUY" else k.SIDE_SELL,
         "volume": vol, "limitPrice": limit, "stopLoss": stop, "takeProfit": tgt, "timeInForce": TIF_GTD,
-        "expirationTimestamp": int(_time.time() * 1000) + EXPIRY_MS, "label": label, "clientOrderId": "TEST-%s-%d" % (slot, int(_time.time()))}}
+        "expirationTimestamp": int(_time.time() * 1000) + EXPIRY_MS, "label": label, "clientOrderId": "TEST-%s-%s-%d" % (LLM, slot, int(_time.time()))}}
     safety.check_order(label, LLM, sym, LLM)
     if not (live and os.environ.get("CONTEST_LIVE") == "1"):
         out["result"] = "DRY (nothing sent)"; return out
@@ -88,6 +93,10 @@ async def test_slot(link, aid, slot, live):
         out["readback_ok"] = td.get("label") == label and td.get("volume") == vol and abs(mine.get("limitPrice", 0) - limit) < 10 ** -f["digits"] * 2
     else:
         out["readback_ok"] = False
+    if KEEP:
+        out["left_open_until_hours"] = EXPIRY_MS // 3600000
+        out["result"] = "OK" if out.get("readback_ok") else "CHECK"
+        return out
     cx = await link.call(CANCEL_REQ, {"ctidTraderAccountId": aid, "orderId": oid}, k.EXECUTION_EVENT)
     out["cancel_execType"] = cx.get("executionType")
     out["result"] = "OK" if out.get("readback_ok") and cx.get("executionType") == EX_CANCELLED else "CHECK"
@@ -96,7 +105,7 @@ async def test_slot(link, aid, slot, live):
 
 async def main(argv):
     live = "--live" in argv
-    slots = [s for s in "ABC" if s in (argv[0] if argv and not argv[0].startswith("--") else "ABC")]
+    slots = [s for s in "ABC" if s in SLOTS and s in (argv[0] if argv and not argv[0].startswith("--") else "ABC")]
     need = ["CTRADER_CLIENT_ID", "CTRADER_CLIENT_SECRET", "CTRADER_ACCESS_TOKEN"]
     if any(not os.environ.get(x) for x in need):
         print("missing secrets"); return 2
@@ -108,6 +117,11 @@ async def main(argv):
         o0, p0 = await my_orders(link, aid)
         print("before: open orders=%d positions=%d" % (len(o0), len(p0)))
         rc = 0
+        if "--cancel" in argv:                                    # remove the left-open test orders and stop
+            n = await cancel_all_tests(link, aid); o1, p1 = await my_orders(link, aid)
+            print("%s: cancelled=%d | after: open orders=%d positions=%d" % (LLM, n, len(o1), len(p1))); return 0
+        if any(str(o.get("clientOrderId", "")).startswith("TEST-") for o in o0) and "--live" in argv:
+            print("test orders already open; run with --cancel first"); return 1
         try:
             for s in slots:
                 try:
@@ -116,12 +130,15 @@ async def main(argv):
                     r = {"slot": s, "result": "ERROR %s: %s" % (type(e).__name__, str(e)[:200])}
                 print(json.dumps(r)); rc |= r.get("result") not in ("OK", "DRY (nothing sent)") and 1
         finally:
-            if live:
+            if live and not KEEP:
                 n = await cancel_all_tests(link, aid)          # safety net: nothing pending may survive this script
                 o1, p1 = await my_orders(link, aid)
                 print("cleanup cancelled=%d | after: open orders=%d positions=%d" % (n, len(o1), len(p1)))
                 if o1 or len(p1) != len(p0):
                     rc = 1
+            elif live:
+                o1, p1 = await my_orders(link, aid)
+                print("%s: left open: orders=%d positions=%d" % (LLM, len(o1), len(p1)))
     return rc
 
 
