@@ -32,6 +32,12 @@ jobs:
         run: |
           if [ -z "$(find data/symbols.json -mmin -1200 2>/dev/null)" ]; then python collect.py symbols; fi
           python collect.py bars H1
+      - name: Alpha Vantage daily context (budgeted, free tier)
+        env:
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+        working-directory: research
+        continue-on-error: true
+        run: python av_feed.py
       - name: Search (about 20 minutes)
         working-directory: research
         run: python search.py 1200 H1
