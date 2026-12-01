@@ -1,12 +1,13 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-01 17:29 UTC. Generation 23411, 484610 strategies tested over 90 instruments. 
-Multiple-testing note: with 484610 candidates tried, a single in-sample result needs |t| of about 5.1 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-01 17:50 UTC. Generation 24060, 502265 strategies tested over 90 instruments. 
+Multiple-testing note: with 502265 candidates tried, a single in-sample result needs |t| of about 5.1 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
 | 1 | CHAMPION rsi_rev {"n": 14, "lo": 15.24, "k_atr": 3.131, "tgt": 1.224, "hold": 11, "fade": 1} | 137 / +0.157 | 22 / +0.170 | 24 / +0.036 | 0 / +0.000 | +0.00 |
-| 3 | rsi_rev {"n": 16, "lo": 17.433, "k_atr": 3.131, "tgt": 1.224, "hold": 11, "fade": 1} | 140 / +0.152 | 24 / +0.161 | 27 / +0.116 | 0 / +0.000 | +0.00 |
+| 2 | rsi_rev {"n": 14, "lo": 15.24, "k_atr": 3.131, "tgt": 1.225, "hold": 11, "fade": 1} | 137 / +0.157 | 22 / +0.170 | 24 / +0.036 | 0 / +0.000 | +0.00 |
+| 3 | rsi_rev {"n": 16, "lo": 17.433, "k_atr": 3.131, "tgt": 1.225, "hold": 11, "fade": 1} | 140 / +0.153 | 24 / +0.161 | 27 / +0.117 | 0 / +0.000 | +0.00 |
 | 4 | rsi_rev {"n": 12, "lo": 13.132, "k_atr": 3.131, "tgt": 1.246, "hold": 11, "fade": 1} | 133 / +0.151 | 23 / +0.151 | 23 / +0.024 | 0 / +0.000 | +0.00 |
 | 5 | rsi_rev {"n": 15, "lo": 16.373, "k_atr": 3.144, "tgt": 1.064, "hold": 11, "fade": 1} | 141 / +0.146 | 24 / +0.151 | 25 / +0.091 | 0 / +0.000 | +0.00 |
 | 6 | rsi_rev {"n": 11, "lo": 12.116, "k_atr": 3.149, "tgt": 1.046, "hold": 10, "fade": 1} | 141 / +0.139 | 27 / +0.139 | 23 / +0.061 | 0 / +0.000 | +0.00 |
