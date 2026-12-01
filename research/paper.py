@@ -11,8 +11,8 @@ OUT = se.OUT
 def forward(U, g, since_ms):
     rows = []
     for name, d in U.items():
-        side, stop = tp.signals(g["tpl"], d, g["p"])
-        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"]):
+        side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
+        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td):
             if t >= since_ms:
                 rows.append((t, name, r))
     return sorted(rows)

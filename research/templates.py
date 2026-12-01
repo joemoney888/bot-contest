@@ -1,7 +1,7 @@
 """Strategy templates. Each template maps (arrays, params) -> (side, stop) arrays evaluated at bar closes, plus exit settings in params.
 Parameter spaces are (low, high, kind). Nothing here sees the future: every value at bar i uses bars <= i."""
 import numpy as np
-import swing
+import swing, profile
 
 HOUR_MS = 3600000
 
@@ -113,7 +113,79 @@ def swing_retest(a, p):
     return side, stop
 
 
+def _window(a, p):
+    hr = (a["t"] // HOUR_MS) % 24
+    end = p["h0"] + p["span"]
+    return (hr >= p["h0"]) & (hr < end) if end <= 24 else (hr >= p["h0"]) | (hr < end - 24)
+
+
+def va_reversion(a, p):
+    """Video idea (value-area failed breakout): price closes outside the previous day's value area, then closes back inside within `win` bars;
+    after `wait` more bars still inside, fade it toward the POC. Stop beyond the failed excursion + buf ATR; target = the POC (per-trade distance).
+    Returns side, stop and the target distance array."""
+    val, vah, poc = profile.prev_day_levels(a)
+    c, h, l, A = a["c"], a["h"], a["l"], a["atr"]; n = len(c); ok = _window(a, p)
+    side = np.zeros(n, int); stop = np.full(n, np.nan); tdist = np.full(n, np.nan)
+    out, ext, start, pend = 0, 0.0, 0, None
+    for i in range(n):
+        if not np.isfinite(vah[i]):
+            out = 0; pend = None; continue
+        if c[i] > vah[i]:
+            if out != 1:
+                out, ext, start = 1, h[i], i
+            else:
+                ext = max(ext, h[i])
+            pend = None
+        elif c[i] < val[i]:
+            if out != -1:
+                out, ext, start = -1, l[i], i
+            else:
+                ext = min(ext, l[i])
+            pend = None
+        else:
+            if out != 0 and i - start <= p["win"]:
+                pend = (i, out, ext)
+            out = 0
+        if pend is not None and i - pend[0] >= p["wait"]:
+            _, od, ex = pend; pend = None
+            if val[i] <= c[i] <= vah[i] and ok[i]:
+                sd = (ex + p["buf"] * A[i] - c[i]) if od == 1 else (c[i] - (ex - p["buf"] * A[i]))
+                td = (c[i] - poc[i]) if od == 1 else (poc[i] - c[i])
+                if sd > 0 and td > p["min_rr"] * sd:
+                    side[i] = -od; stop[i] = sd; tdist[i] = td
+    return side, stop, tdist
+
+
+def va_continuation(a, p):
+    """Video idea (continuation after leaving balance): price has closed outside the previous day's value area at least k_out times in the last
+    `look` bars, pulls back to the old edge (within tol ATR) and holds it, and an 'aggression' bar (tick volume >= vz x its 20-bar mean, range >= rmin ATR,
+    in the trend direction) appears. Stop beyond that bar; target from the common tgt multiple."""
+    val, vah, poc = profile.prev_day_levels(a)
+    o, c, h, l, A = a["o"], a["c"], a["h"], a["l"], a["atr"]; n = len(c); ok = _window(a, p)
+    v = a["v"] if "v" in a else np.ones(n)
+    vm = np.full(n, np.nan)
+    if n > 21:
+        w = np.lib.stride_tricks.sliding_window_view(v.astype(float), 20); vm[20:] = w[:-1].mean(axis=1)
+    side = np.zeros(n, int); stop = np.full(n, np.nan)
+    up = (c > vah).astype(int); dn = (c < val).astype(int)
+    cu = np.concatenate([[0], np.cumsum(up)]); cd = np.concatenate([[0], np.cumsum(dn)])
+    for i in range(p["look"], n):
+        if not np.isfinite(vah[i]) or not ok[i] or not np.isfinite(vm[i]):
+            continue
+        rng = h[i] - l[i]
+        if rng < p["rmin"] * A[i] or v[i] < p["vz"] * vm[i]:
+            continue
+        if cu[i + 1] - cu[i + 1 - p["look"]] >= p["k_out"] and l[i] <= vah[i] + p["tol"] * A[i] and c[i] > vah[i] and c[i] > o[i]:
+            side[i] = 1; stop[i] = c[i] - (l[i] - p["buf"] * A[i])
+        elif cd[i + 1] - cd[i + 1 - p["look"]] >= p["k_out"] and h[i] >= val[i] - p["tol"] * A[i] and c[i] < val[i] and c[i] < o[i]:
+            side[i] = -1; stop[i] = (h[i] + p["buf"] * A[i]) - c[i]
+    return side, stop
+
+
 TEMPLATES = {
+    "va_reversion": (va_reversion, {"win": (2, 12, "i"), "wait": (0, 3, "i"), "buf": (0.0, 1.5, "f"), "min_rr": (0.5, 2.5, "f"), "h0": (0, 20, "i"), "span": (3, 14, "i")}),
+    "va_continuation": (va_continuation, {"look": (6, 30, "i"), "k_out": (2, 6, "i"), "tol": (0.1, 1.0, "f"), "vz": (0.8, 3.0, "f"), "rmin": (0.3, 1.5, "f"),
+                                          "buf": (0.0, 1.5, "f"), "h0": (0, 20, "i"), "span": (3, 14, "i")}),
     "swing_retest": (swing_retest, {"tol": (0.1, 1.5, "f"), "look": (4, 20, "i"), "buf": (0.0, 1.5, "f")}),
     "donchian": (donchian, {"n": (8, 120, "i")}),
     "ema_cross": (ema_cross, {"fast": (3, 40, "i"), "slow": (10, 150, "i")}),
@@ -131,8 +203,10 @@ def space(tpl):
 WARMUP = 150            # bars ignored at the start of every series: EMA/RSI/ATR are not settled yet (found via chart review: a +21 R jump at the left edge)
 
 
-def signals(tpl, arrays, p):
-    side, stop = TEMPLATES[tpl][0](arrays, p)
+def signals_full(tpl, arrays, p):
+    """(side, stop, target_dist or None). target_dist overrides the fixed target multiple for templates that aim at a level (POC)."""
+    res = TEMPLATES[tpl][0](arrays, p)
+    side, stop = res[0], res[1]; tdist = res[2] if len(res) > 2 else None
     side = np.array(side, copy=True)
     if p.get("fade"):
         side = -side
@@ -140,4 +214,9 @@ def signals(tpl, arrays, p):
     if p.get("htf") and tpl != "swing_retest":                           # trend filter: drop signals against the 4-hour major-swing trend
         trend, _ = swing.htf_map(arrays, p["htf_w"])
         side[side != trend] = 0
+    return side, stop, tdist
+
+
+def signals(tpl, arrays, p):
+    side, stop, _ = signals_full(tpl, arrays, p)
     return side, stop

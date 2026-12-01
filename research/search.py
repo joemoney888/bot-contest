@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 POP = os.path.join(OUT, "population.json")
 MIN_N = 40
-VERSION = 3             # bump to discard a stored population produced by an older (flawed) scoring
+VERSION = 4             # bump to discard a stored population produced by an older (flawed) scoring
 
 
 def load_universe(per="H1"):
@@ -23,7 +23,7 @@ def load_universe(per="H1"):
         if len(rows) < 300:
             continue
         a = np.array(rows, float)
-        d = {"t": a[:, 0].astype(np.int64), "o": a[:, 1], "h": a[:, 2], "l": a[:, 3], "c": a[:, 4]}
+        d = {"t": a[:, 0].astype(np.int64), "o": a[:, 1], "h": a[:, 2], "l": a[:, 3], "c": a[:, 4], "v": a[:, 5]}
         d["atr"] = tp.atr(d["h"], d["l"], d["c"], 14)
         d["spread"] = max(0.0, float(s["ask"]) - float(s["bid"]))
         U[s["name"]] = d
@@ -39,8 +39,8 @@ def evaluate(U, g, cut):
     """Run a genome on every symbol; returns per-segment stats and breadth."""
     tr, va, ho, pos = [], [], [], 0
     for name, d in U.items():
-        side, stop = tp.signals(g["tpl"], d, g["p"])
-        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"])
+        side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
+        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td)
         a = [r for t, r in tr_ if t < cut[0]]
         tr += a; va += [r for t, r in tr_ if cut[0] <= t < cut[1]]; ho += [r for t, r in tr_ if t >= cut[1]]
         pos += (sum(a) > 0) if a else 0

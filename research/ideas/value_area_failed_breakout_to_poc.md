@@ -9,3 +9,5 @@ filters: skip if the market is in directional imbalance; do not run this model i
 claimed stats: "20-30% higher win rate" by waiting for out-of-balance; "about 70% reverse at the POC"; some setups "not more than 40% win rate"; ~2,400 trades a year; worst run 11 stop losses in a row; 500%+ in a 12-month futures trading contest (leveraged contest, unaudited)
 missing: exact value-area definition and bin size, stop distance in ticks for non-futures markets, break-even trigger, how many ticks "inside" the extreme, minimum distance to the POC.
 ami notes: needs volume. Ami's bars only carry broker tick volume (not real or order-flow volume), so a volume profile would be an approximation: prior-day M15 tick volume by price bin, POC = max bin, value area = 70% of volume around it. Aggression trigger could be approximated by a tick-volume spike with a large-range bar. Candidate instruments: the index CFDs (#USNDAQ100 etc.) on M15/H1.
+
+status: coded as research/templates.py va_reversion (tick-volume proxy, previous-day UTC profile)

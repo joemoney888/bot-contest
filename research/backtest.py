@@ -6,15 +6,19 @@ import numpy as np
 SPREAD_BUFFER = 1.5
 
 
-def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread):
-    """side[i] in {-1,0,1} and stop[i] > 0 are known at the close of bar i. Returns a list of (entry_time_ms, r)."""
+def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=None):
+    """side[i] in {-1,0,1} and stop[i] > 0 are known at the close of bar i. Returns a list of (entry_time_ms, r). target_dist, if given, overrides the fixed target multiple."""
     n = len(c); trades = []; i = 0
     while i < n - 2:
         s = side[i]
         if s == 0 or not (stop[i] > 0) or not np.isfinite(stop[i]):
             i += 1; continue
         entry = o[i + 1]; sd = stop[i]
-        sl = entry - s * sd; tp = entry + s * sd * target_mult if target_mult else None
+        sl = entry - s * sd
+        if target_dist is not None and np.isfinite(target_dist[i]) and target_dist[i] > 0:     # per-trade target distance (e.g. back to the POC)
+            tp = entry + s * target_dist[i]
+        else:
+            tp = entry + s * sd * target_mult if target_mult else None
         exit_px, j = None, i + 1
         last = min(n - 1, i + 1 + hold)
         while j <= last:

@@ -9,3 +9,5 @@ filters: no trading the 10-20 minutes before the session; in compression days th
 claimed stats: win rate raised by 20-30% by waiting for imbalance; no sample shown; live demo showed zero trades in the first 10 minutes of the New York session, several small stop-outs and one winner.
 missing: order-flow (executed size and delta) data, which Ami does not have; how far outside the value area counts as out of balance; stop in ticks.
 ami notes: only a rough proxy is testable: out-of-balance = M15 closes outside the prior-day value area, pullback to a low tick-volume price bin of the impulse leg, entry on a high tick-volume green/red bar, stop beyond that bar, target prior POC. Expect the proxy to be much weaker than the real order-flow version.
+
+status: coded as research/templates.py va_continuation (tick-volume proxy, previous-day UTC profile)
