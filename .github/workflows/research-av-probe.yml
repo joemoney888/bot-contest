@@ -14,4 +14,4 @@ jobs:
       - name: Probe (3 requests of the daily allowance)
         env:
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
-        run: python research/av_probe.py
+        run: python research/av_probe.py; sleep 3; python research/av_options_peek.py
