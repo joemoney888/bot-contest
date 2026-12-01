@@ -32,7 +32,7 @@ def test_no_lookahead_in_templates():
         p = {k: (lo + hi) / 2 for k, (lo, hi, kind) in tp.space(name).items()}
         p = {k: (int(v) if tp.space(name)[k][2] == "i" else v) for k, v in p.items()}
         full, _ = tp.signals(name, d, p)
-        d2 = {k: v[:cut] for k, v in d.items()}; d2["atr"] = tp.atr(d2["h"], d2["l"], d2["c"], 14)
+        d2 = {k: d[k][:cut] for k in ("t", "o", "h", "l", "c")}; d2["atr"] = tp.atr(d2["h"], d2["l"], d2["c"], 14)
         part, _ = tp.signals(name, d2, p)
         assert (full[:cut - 1] == part[:cut - 1]).all(), name
 

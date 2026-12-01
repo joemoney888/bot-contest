@@ -7,3 +7,5 @@ stop/target/exit: n/a (filter)
 filters: trade only in the filter's direction; no trades while price is between the last major swing high and low after a failed break (consolidation).
 missing: an objective swing definition, as above. Cheap to test: add it as an optional trend filter to the donchian, ema_cross, momentum and tod templates and see whether out-of-sample mean R improves.
 ami notes: the simplest version needs only a pivot detector plus a state machine over closes.
+
+status: coded in research/templates.py as `swing_retest` (target = fixed R multiple, not prior swing) and as the `htf` trend filter on every template (4-hour trend from research/swing.py). Ami searches the parameters.

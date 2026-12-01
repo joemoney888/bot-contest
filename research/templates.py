@@ -1,6 +1,7 @@
 """Strategy templates. Each template maps (arrays, params) -> (side, stop) arrays evaluated at bar closes, plus exit settings in params.
 Parameter spaces are (low, high, kind). Nothing here sees the future: every value at bar i uses bars <= i."""
 import numpy as np
+import swing
 
 HOUR_MS = 3600000
 
@@ -35,7 +36,8 @@ def roll(x, n, fn):
     return out
 
 
-COMMON = {"k_atr": (0.8, 4.0, "f"), "tgt": (0.0, 4.0, "f"), "hold": (3, 60, "i"), "fade": (0, 1, "i")}
+COMMON = {"k_atr": (0.8, 4.0, "f"), "tgt": (0.0, 4.0, "f"), "hold": (3, 60, "i"), "fade": (0, 1, "i"),
+          "htf": (0, 1, "i"), "htf_w": (2, 6, "i")}          # htf=1: only trade with the 4-hour major-swing trend (swing.py)
 
 
 def donchian(a, p):
@@ -89,7 +91,30 @@ def orb(a, p):
     return side, p["k_atr"] * a["atr"]
 
 
+def swing_retest(a, p):
+    """Video idea: with the HTF trend up, price returns to the last broken HTF swing high (zone), tests it at least twice without a close below,
+    and a green candle confirms (mirror for shorts). Stop = beyond the rejection extreme plus a buffer; target comes from the common tgt multiple."""
+    trend, level = swing.htf_map(a, p["htf_w"])
+    c, o, h, l, A = a["c"], a["o"], a["h"], a["l"], a["atr"]; n = len(c); look = p["look"]
+    side = np.zeros(n, int); stop = np.full(n, np.nan)
+    for i in range(look, n):
+        lv = level[i]
+        if trend[i] == 0 or not np.isfinite(lv):
+            continue
+        tol = p["tol"] * A[i]; w0 = i - look + 1
+        if trend[i] == 1 and c[i] > o[i]:
+            touch = l[w0:i + 1] <= lv + tol
+            if touch.sum() >= 2 and (c[w0:i + 1] >= lv - tol).all() and c[i] > lv:
+                side[i] = 1; stop[i] = c[i] - (l[w0:i + 1].min() - p["buf"] * A[i])
+        elif trend[i] == -1 and c[i] < o[i]:
+            touch = h[w0:i + 1] >= lv - tol
+            if touch.sum() >= 2 and (c[w0:i + 1] <= lv + tol).all() and c[i] < lv:
+                side[i] = -1; stop[i] = (h[w0:i + 1].max() + p["buf"] * A[i]) - c[i]
+    return side, stop
+
+
 TEMPLATES = {
+    "swing_retest": (swing_retest, {"tol": (0.1, 1.5, "f"), "look": (4, 20, "i"), "buf": (0.0, 1.5, "f")}),
     "donchian": (donchian, {"n": (8, 120, "i")}),
     "ema_cross": (ema_cross, {"fast": (3, 40, "i"), "slow": (10, 150, "i")}),
     "rsi_rev": (rsi_rev, {"n": (5, 30, "i"), "lo": (10, 40, "f")}),
@@ -112,4 +137,7 @@ def signals(tpl, arrays, p):
     if p.get("fade"):
         side = -side
     side[:WARMUP] = 0
+    if p.get("htf") and tpl != "swing_retest":                           # trend filter: drop signals against the 4-hour major-swing trend
+        trend, _ = swing.htf_map(arrays, p["htf_w"])
+        side[side != trend] = 0
     return side, stop

@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 POP = os.path.join(OUT, "population.json")
 MIN_N = 40
-VERSION = 2             # bump to discard a stored population produced by an older (flawed) scoring
+VERSION = 3             # bump to discard a stored population produced by an older (flawed) scoring
 
 
 def load_universe(per="H1"):

@@ -9,3 +9,5 @@ filters: HTF trend must agree; skip consolidation (a pullback that breaks the la
 claimed stats: "a little less than 50%" win rate with 2:1 reward:risk, "proven over a decade" (no numbers, no costs shown)
 missing: objective swing detector (he says it cannot be made objective; define via N-bar pivots or ATR-size swing), zone width rule, how many candles make a pullback, what counts as a "break and close", which previous high is the target when two are close, ATR multiplier (he used 1x ATR below the swing low), max hold, spread/slippage on 5-15m charts.
 ami notes: Ami currently searches H1 only (M15 and D1 are collected). First test: trade H1 with a resampled H4 trend, or M15 with H1 trend. Needs a pivot-based swing detector in research/templates.py with parameters (pivot width, pullback min bars, zone tolerance, ATR stop multiple, target = prior swing or fixed R).
+
+status: coded in research/templates.py as `swing_retest` (target = fixed R multiple, not prior swing) and as the `htf` trend filter on every template (4-hour trend from research/swing.py). Ami searches the parameters.
