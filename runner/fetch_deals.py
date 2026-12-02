@@ -31,9 +31,9 @@ async def main():
     import websockets
     os.makedirs(OUT, exist_ok=True)
     try:
-        async with websockets.connect(c.HOST, max_size=32 * 2**20) as ws:
-            link = c.Link(ws)
-            for llm in k.LLMS:
+        for llm in k.LLMS:      # one connection per account: resolve() authorises the application, which can only be done once per connection
+            async with websockets.connect(c.HOST, max_size=32 * 2**20) as ws:
+                link = c.Link(ws)
                 aid, _ = await safety.resolve(link, c, *[os.environ[x] for x in need], llm, cfg)
                 deals = await fetch_all(link, aid, from_ms, int(time.time() * 1000) + 60000)
                 json.dump(deals, open(os.path.join(OUT, "deals_%s.json" % llm), "w"))
