@@ -5,3 +5,6 @@ Verdict: NOT usable as Upcomers funded-account evidence.
 - Only 7 symbols have any quote. Their prices are stale (SP500m about 3,937 while the index traded near 7,400 on 1 Dec; EURUSD 1.119; USDJPY 144), so spreads are meaningless.
 - Gold and silver show zero spread and no quote.
 Use it only to note the MT5 field layout. Costs, spreads and cTrader names still need a real cTrader account or an answer from Upcomers support.
+
+## Second export (2026-12-02 ~23:15 UK): search for all ".c" symbols in every folder
+Support (Marco) named NACUSD.c, SPCUSD.c, DJCUSD.c and XAUUSD. A script that scanned every symbol name for ".c" found none. Only XAUUSD and XAGUSD matched the extra list, both with bid 0 / ask 0 (no live quote) and spread 0. So the public read-only account does not expose the Upcomers `.c` instruments to MT5 on this machine. Conclusion unchanged: no usable spec or spread evidence yet.
