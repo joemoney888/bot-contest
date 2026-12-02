@@ -10,7 +10,8 @@ Boundary: no purchases, no prop-firm account, no credentials, no orders. BF, BFG
 | Project brief (issue #1) | Done, open, no comments |
 | Rules matrix Oracle / Vanguard / Apex 3% / Apex 4% | Done, see `RULES_MATRIX.md` and `rules/2026-12-02.json` |
 | Architecture audit and smallest isolated integration | Done, below |
-| cTrader symbol and cost verification on Upcomers | **NOT done, blocked** (see Blockers) |
+| EA / drawdown-basis questions | **Answered by Upcomers support in writing, 2 Dec** (rules/2026-12-02b.json) |
+| cTrader symbol and cost verification | Still open: no free trial; MT5 read-only account shows specs, cTrader names must be read from a real account |
 | Isolated side-project code, workflow | Not started (due 4-5 Dec) |
 | Frozen candidates / forward trades / leaderboard | None: 0 / 0 / none |
 | Evidence for any conclusion | **NO. NOT ENOUGH EVIDENCE** |
@@ -37,12 +38,16 @@ Gaps found:
 5. Risk per trade must sit well under the single-trade cap (1.5% Apex, 2% Oracle/Vanguard); `rules.safe_risk_pct` uses half the cap.
 
 ## Blockers and missing data
-1. **cTrader symbols and conditions on Upcomers are unverified.** The only index symbol names found (NACUSD.c, SPCUSD.c, DJCUSD.c) come from an MT5/TradeLocker list quoted in a secondary summary; I could not open that article. Contract size, tick value, spreads, commission, swap, hours and minimum stop distances need checking in the Upcomers cTrader platform or from Upcomers support. Until then Ami's FxPro feed is only a proxy and every result must say so.
-2. **Daily drawdown basis for Oracle and Vanguard** is not stated (balance vs equity), and Oracle does not say whether its trailing floor locks at the initial balance. Both are UNKNOWN, tested under the stricter reading.
-3. **Automation wording conflict.** The prohibited-strategies article says EAs and bots are allowed, but a search snippet of the same article also carries the sentence "all trades must be placed by you directly". Needs a human decision (ask Upcomers support) before any automated claim.
+1. **cTrader symbols and conditions are still unverified.** Support: no free trial, but a public read-only MT5 account shows instruments, live spreads, swaps, contract specs, tick sizes and leverage (login is in the support email). cTrader names are not guaranteed to match, so a bot must read names from the account.
+   (Original note:) The only index symbol names found (NACUSD.c, SPCUSD.c, DJCUSD.c) come from an MT5/TradeLocker list quoted in a secondary summary; I could not open that article. Contract size, tick value, spreads, commission, swap, hours and minimum stop distances need checking in the Upcomers cTrader platform or from Upcomers support. Until then Ami's FxPro feed is only a proxy and every result must say so.
+2. RESOLVED. **Daily drawdown basis for Oracle and Vanguard** is not stated (balance vs equity), and Oracle does not say whether its trailing floor locks at the initial balance. Both are UNKNOWN, tested under the stricter reading.
+3. RESOLVED: support confirmed in writing that cBots may place, modify and close trades. **Automation wording conflict.** The prohibited-strategies article says EAs and bots are allowed, but a search snippet of the same article also carries the sentence "all trades must be placed by you directly". Needs a human decision (ask Upcomers support) before any automated claim.
 4. Articles are undated ("Updated this week"), so each forward test must record the rule version it started under.
 5. Not audited: Supernova, Hypernova, Ultranova instant programmes and the challenge programmes.
 6. Prices, profit-split costs and payout fees are out of scope for pass criteria but unknown.
 
 ## Outcome labels (used exactly)
 RESEARCH CANDIDATE, FORWARD RULE-COMPATIBLE SO FAR, FORWARD SIMULATED PASS, FAILED, NO EVIDENCE / NOT TESTABLE. Retrospective replays are exploratory and are never labelled a pass.
+
+## New rule from support (2 Dec)
+Every trade must stay open at least 2 minutes, including trades closed by stop loss or take profit. The simulator must flag any simulated trade shorter than 120 seconds as a breach, and Oracle forbids news straddling.
