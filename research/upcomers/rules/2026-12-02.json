@@ -1,0 +1,70 @@
+{
+  "version": "2026-12-02",
+  "checked_utc": "2026-12-02",
+  "note": "Extracted from the Upcomers Help Centre on the check date. 'Updated this week' on the articles means they carry no calendar date, so re-check before every forward-test start. null = not stated in the article (UNKNOWN, never assume).",
+  "common": {
+    "daily_window_utc": "00:00-23:59 UTC, resets 00:00 UTC",
+    "min_trade_seconds": 120,
+    "min_trade_source": "https://intercom.help/upcomers/en/articles/8703143-what-trading-strategies-are-prohibited-at-upcomers",
+    "max_trades_per_day_hyperactive": 200,
+    "max_server_messages_per_day": 2000,
+    "prohibited": ["tick scalping (<2 min, even occasionally)", "quick strike", "HFT", "martingale", "grid", "hedging (even same account)", "latency trading", "arbitrage", "all-or-nothing", "one-sided persistent exposure", "emulators", "copy between different people", "news straddling"],
+    "automation": "EAs/bots allowed if they follow the rules; trader responsible (prohibited-strategies article)",
+    "leverage": {"forex": 125, "metals": 50, "indices": 60, "energies": 30, "shares": 30, "crypto": 30},
+    "review_flag": "Search snippet of the prohibited-strategies article also contained 'We assess your trading skills based on manual decisions, so all trades must be placed by you directly', which conflicts with the EA-allowed text. Human review needed before any automated claim."
+  },
+  "programmes": {
+    "oracle": {
+      "source": "https://help.upcomers.com/en/articles/13649871-oracle-instant-funding-cfd-complete-rules-overview",
+      "profit_target_pct": null, "phases": 0,
+      "daily_dd_pct": 4.0, "daily_dd_basis": null,
+      "overall_loss_pct": 5.0, "overall_type": "trailing_equity", "overall_lock_at_initial": null,
+      "single_trade_loss_pct": 2.0,
+      "best_day_max_share_pct": 20, "best_day_hard": false,
+      "qualifying_days": 5, "qualifying_day_min_profit_pct": 0.5,
+      "payout_min_profit_pct": 1.0, "payout_frequency": "anytime",
+      "platforms": null, "spreads_commissions": null,
+      "unknown": ["daily drawdown basis (balance vs equity)", "whether trailing floor locks at initial balance", "platforms"]
+    },
+    "vanguard": {
+      "source": "https://help.upcomers.com/en/articles/12959391-vanguard-cfd-instant-funding-program",
+      "profit_target_pct": null, "phases": 0,
+      "daily_dd_pct": 4.0, "daily_dd_basis": null,
+      "overall_loss_pct": 8.0, "overall_loss_pct_if_bought_before_2026-11-02": 7.0,
+      "overall_type": "trailing_equity", "overall_lock_at_initial": true,
+      "single_trade_loss_pct": 2.0,
+      "best_day_max_share_pct": 20, "best_day_hard": false,
+      "qualifying_days": 5, "qualifying_days_if_bought_before_2026-10-26": 6, "qualifying_day_min_profit_pct": 0.5,
+      "payout_min_profit_pct": 1.0, "payout_frequency": null,
+      "platforms": null, "spreads_commissions": null,
+      "unknown": ["daily drawdown basis", "payout schedule", "platforms", "article says up to $1.5M in one place and $2M in another"]
+    },
+    "apex_3": {
+      "source": "https://help.upcomers.com/en/articles/18315964-apex-instant-funding-cfd-perpetuals-complete-rules-overview",
+      "profit_target_pct": null, "phases": 0,
+      "daily_dd_pct": 2.0, "daily_dd_basis": "initial_balance",
+      "overall_loss_pct": 3.0, "overall_type": "trailing_equity", "overall_lock_at_initial": true,
+      "single_trade_loss_pct": 1.5,
+      "best_day_max_share_pct": null, "best_day_hard": false,
+      "qualifying_days": 4, "qualifying_day_min_profit_pct": 0.5,
+      "payout_min_profit_pct": 3.0, "payout_frequency": "14 days",
+      "inactivity_days_to_close": 30,
+      "platforms": ["MT5", "cTrader", "TradeLocker", "Match-Trader"], "spreads_commissions": null,
+      "unknown": ["payout processing fee", "spreads and commissions"]
+    },
+    "apex_4": {
+      "source": "https://help.upcomers.com/en/articles/18315964-apex-instant-funding-cfd-perpetuals-complete-rules-overview",
+      "profit_target_pct": null, "phases": 0,
+      "daily_dd_pct": 3.0, "daily_dd_basis": "initial_balance",
+      "overall_loss_pct": 4.0, "overall_type": "trailing_equity", "overall_lock_at_initial": true,
+      "single_trade_loss_pct": 1.5,
+      "best_day_max_share_pct": null, "best_day_hard": false,
+      "qualifying_days": 7, "qualifying_day_min_profit_pct": 0.5,
+      "payout_min_profit_pct": 3.0, "payout_frequency": "14 days",
+      "inactivity_days_to_close": 30,
+      "platforms": ["MT5", "cTrader", "TradeLocker", "Match-Trader"], "spreads_commissions": null,
+      "unknown": ["payout processing fee", "spreads and commissions"]
+    }
+  },
+  "not_audited": ["Supernova 24-Hour", "Hypernova 4-Hour", "Ultranova 1-Hour instant programmes", "1-step/2-step challenge programmes"]
+}
