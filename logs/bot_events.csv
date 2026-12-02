@@ -35,3 +35,4 @@ ts_utc,label,code,detail
 2026-12-02T12:30:39Z,Claude-A-v2,TIME_EXIT,"""sent"""
 2026-12-02T13:30:42Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.65 stop=9.95000 target=15.0 branch=
 2026-12-02T13:35:43Z,Claude-B-v2,PRICE_DRIFT_SKIP,
+2026-12-02T13:40:42Z,Claude-B-v2,PRICE_DRIFT_SKIP,
