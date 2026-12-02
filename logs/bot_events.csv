@@ -32,3 +32,4 @@ ts_utc,label,code,detail
 2026-12-01T20:55:53Z,GLM-C-v2,ORDER_SENT,side=BUY lots=1.96 stop=330.50000 target=None branch=pct
 2026-12-02T09:00:50Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.60 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
 2026-12-02T10:30:35Z,Claude-A-v2,ORDER_SENT,side=SELL lots=3.25 stop=0.00200 target=0.002 branch=FALLBACK
+2026-12-02T12:30:39Z,Claude-A-v2,TIME_EXIT,"""sent"""
