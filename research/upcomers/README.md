@@ -51,3 +51,6 @@ RESEARCH CANDIDATE, FORWARD RULE-COMPATIBLE SO FAR, FORWARD SIMULATED PASS, FAIL
 
 ## New rule from support (2 Dec)
 Every trade must stay open at least 2 minutes, including trades closed by stop loss or take profit. The simulator must flag any simulated trade shorter than 120 seconds as a breach, and Oracle forbids news straddling.
+
+## Update 2 Dec (evening): public MT5 export checked
+Exported and stored in `evidence/`. It does not match the instruments Upcomers describes (no .c symbols, stale quotes on 7 of 141 symbols), so it cannot be used for spreads or costs. Blocker 1 stays open; ask support where the real symbol list is.
