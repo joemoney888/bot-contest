@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-03 19:42 UTC. Generation 80744, 1628162 strategies tested over 90 instruments. 
-Multiple-testing note: with 1628162 candidates tried, a single in-sample result needs |t| of about 5.3 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-03 20:03 UTC. Generation 81352, 1640312 strategies tested over 90 instruments. 
+Multiple-testing note: with 1640312 candidates tried, a single in-sample result needs |t| of about 5.3 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
