@@ -50,3 +50,5 @@ ts_utc,label,code,detail
 2026-12-03T10:10:43Z,Claude-B-v2,PRICE_DRIFT_SKIP,
 2026-12-03T10:15:33Z,ChatGPT-A-v1,ORDER_SENT,side=BUY lots=3.24 stop=0.00200 target=0.003 branch=floor
 2026-12-03T12:00:33Z,ChatGPT-A-v1,TIME_EXIT,"""sent"""
+2026-12-03T12:30:42Z,Claude-A-v2,TIME_EXIT,"""sent"""
+2026-12-03T12:30:47Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.30 stop=21.07000 target=40.78 branch=
