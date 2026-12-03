@@ -46,3 +46,4 @@ ts_utc,label,code,detail
 2026-12-03T08:15:49Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.59 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
 2026-12-03T09:30:38Z,Claude-A-v2,ORDER_SENT,side=BUY lots=3.24 stop=0.00200 target=0.003 branch=
 2026-12-03T10:00:48Z,Claude-B-v2,PRICE_DRIFT_SKIP,
+2026-12-03T10:05:45Z,Claude-B-v2,PRICE_DRIFT_SKIP,
