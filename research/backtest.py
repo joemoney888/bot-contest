@@ -6,8 +6,11 @@ import numpy as np
 SPREAD_BUFFER = 1.5
 
 
-def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=None):
-    """side[i] in {-1,0,1} and stop[i] > 0 are known at the close of bar i. Returns a list of (entry_time_ms, r). target_dist, if given, overrides the fixed target multiple."""
+def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=None, be_at=0.0, trail=0.0):
+    """side[i] in {-1,0,1} and stop[i] > 0 are known at the close of bar i. Returns a list of (entry_time_ms, r). target_dist, if given, overrides the fixed target multiple.
+    Trade management (both off by default): be_at = once the trade has been +be_at R in profit, move the stop to entry (break-even);
+    trail = once +trail R in profit, trail the stop trail R behind the best price. A new stop only applies from the NEXT bar (no look-ahead),
+    and the stop is still assumed to be hit before the target inside one bar."""
     n = len(c); trades = []; i = 0
     while i < n - 2:
         s = side[i]
@@ -20,6 +23,7 @@ def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=N
         else:
             tp = entry + s * sd * target_mult if target_mult else None
         exit_px, j = None, i + 1
+        best = entry
         last = min(n - 1, i + 1 + hold)
         while j <= last:
             hi, lo = h[j], l[j]
@@ -33,6 +37,13 @@ def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=N
                     exit_px = max(sl, o[j]) if j > i + 1 else sl; break
                 if tp is not None and lo <= tp:
                     exit_px = tp; break
+            if be_at >= 0.3 or trail >= 0.5:                  # management: update the stop for the next bar
+                best = max(best, hi) if s == 1 else min(best, lo)
+                fav = s * (best - entry) / sd
+                if be_at >= 0.3 and fav >= be_at:
+                    sl = max(sl, entry) if s == 1 else min(sl, entry)
+                if trail >= 0.5 and fav >= trail:
+                    sl = max(sl, best - trail * sd) if s == 1 else min(sl, best + trail * sd)
             j += 1
         if exit_px is None:
             j = last; exit_px = c[j]                          # time exit at the close of the last bar

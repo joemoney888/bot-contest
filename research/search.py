@@ -40,7 +40,7 @@ def evaluate(U, g, cut):
     tr, va, ho, pos = [], [], [], 0
     for name, d in U.items():
         side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
-        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td)
+        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0))
         a = [r for t, r in tr_ if t < cut[0]]
         tr += a; va += [r for t, r in tr_ if cut[0] <= t < cut[1]]; ho += [r for t, r in tr_ if t >= cut[1]]
         pos += (sum(a) > 0) if a else 0
@@ -64,7 +64,7 @@ def mutate(g):
     sp = tp.space(g["tpl"]); p = dict(g["p"])
     for k in random.sample(list(sp), random.choice([1, 1, 2])):
         lo, hi, kind = sp[k]
-        v = p[k] + random.gauss(0, 0.2 * (hi - lo))
+        v = p.get(k, 0.0) + random.gauss(0, 0.2 * (hi - lo))
         p[k] = int(min(hi, max(lo, round(v)))) if kind == "i" else round(min(hi, max(lo, v)), 3)
     return {"tpl": g["tpl"], "p": p}
 
@@ -80,7 +80,7 @@ def key(g):
 
 
 def niche(g):
-    core = {k: (round(v, 0) if isinstance(v, float) else v) for k, v in g["p"].items() if k not in ("k_atr", "tgt", "hold")}
+    core = {k: (round(v, 0) if isinstance(v, float) else v) for k, v in g["p"].items() if k not in ("k_atr", "tgt", "hold", "be_at", "trail")}
     return g["tpl"] + json.dumps(core, sort_keys=True)
 
 

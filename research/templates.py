@@ -37,7 +37,8 @@ def roll(x, n, fn):
 
 
 COMMON = {"k_atr": (0.8, 4.0, "f"), "tgt": (0.0, 4.0, "f"), "hold": (3, 60, "i"), "fade": (0, 1, "i"),
-          "htf": (0, 1, "i"), "htf_w": (2, 6, "i")}          # htf=1: only trade with the 4-hour major-swing trend (swing.py)
+          "htf": (0, 1, "i"), "htf_w": (2, 6, "i"),
+          "be_at": (0.0, 2.0, "f"), "trail": (0.0, 3.0, "f")}   # trade management: break-even after +be_at R, trail trail R behind best price (below 0.3 / 0.5 = off)          # htf=1: only trade with the 4-hour major-swing trend (swing.py)
 
 
 def donchian(a, p):

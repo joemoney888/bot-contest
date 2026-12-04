@@ -15,7 +15,7 @@ def trades_detail(U, g):
     rows = []
     for name, d in U.items():
         side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
-        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td):
+        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0)):
             i = int(np.searchsorted(d["t"], t)) - 1
             rows.append({"t": t, "r": r, "sym": name, "i": i, "side": int(side[i]), "stop": float(stop[i])})
     return sorted(rows, key=lambda x: x["t"])

@@ -46,3 +46,15 @@ def test_simulate_target_dist():
     td = np.full(n, np.nan); td[1] = 1.0
     r = bt.simulate(t, o, h, l, c, side, stop, 5.0, 8, 0.0, td)
     assert r and r[0][1] > 0.9
+
+
+def test_management_break_even_and_trail():
+    # long, entry 10, stop 1 (R=1). bar1 rallies to 12 (+2R) without touching stop; bar2 falls to 9.5.
+    t = np.arange(5) * 3600000; o = np.array([10, 10, 11.5, 10.0, 10.0]); h = np.array([10, 12.0, 11.8, 10.2, 10.2]); l = np.array([10, 9.9, 9.6, 9.8, 9.8]); c = np.array([10, 11, 10, 10, 10.5])
+    side = np.array([1, 0, 0, 0, 0]); stop = np.array([1.0, 0, 0, 0, 0])
+    plain = bt.simulate(t, o, h, l, c, side, stop, 0.0, 4, 0.0)[0][1]
+    be = bt.simulate(t, o, h, l, c, side, stop, 0.0, 4, 0.0, None, 1.0, 0.0)[0][1]
+    tr = bt.simulate(t, o, h, l, c, side, stop, 0.0, 4, 0.0, None, 0.0, 1.0)[0][1]
+    assert be == 0.0                       # stopped at entry after the +2R run: break-even, not the time exit
+    assert abs(tr - 1.0) < 1e-9            # trail 1R behind the best price 12 -> stopped at 11 = +1R
+    assert plain != be
