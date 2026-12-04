@@ -58,3 +58,11 @@ def test_management_break_even_and_trail():
     assert be == 0.0                       # stopped at entry after the +2R run: break-even, not the time exit
     assert abs(tr - 1.0) < 1e-9            # trail 1R behind the best price 12 -> stopped at 11 = +1R
     assert plain != be
+
+
+def test_cost_gate_skips_expensive_trades():
+    t = np.arange(5) * 3600000; o = np.array([10, 10, 10, 10, 10.0]); h = np.array([10, 11.5, 11.5, 11.5, 11.5]); l = np.array([10, 9.5, 9.5, 9.5, 9.5]); c = o.copy()
+    side = np.array([1, 0, 0, 0, 0]); stop = np.array([1.0, 0, 0, 0, 0])
+    assert len(bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.5, max_cost=None)) == 1
+    assert bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.5, max_cost=0.2) == []      # 1.5 x 0.5 / 1 = 0.75 R > 0.2 R
+    assert len(bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.05, max_cost=0.2)) == 1  # 0.075 R passes

@@ -12,7 +12,7 @@ def forward(U, g, since_ms):
     rows = []
     for name, d in U.items():
         side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
-        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0)):
+        for t, r in bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0), se.COST_CAP):
             if t >= since_ms:
                 rows.append((t, name, r))
     return sorted(rows)

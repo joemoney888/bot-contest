@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 POP = os.path.join(OUT, "population.json")
 MIN_N = 40
-VERSION = 4             # bump to discard a stored population produced by an older (flawed) scoring
+COST_CAP = 0.20         # a trade is skipped when its round-trip cost exceeds 0.20 R (both external reviews: GLM cost_in_R <= 0.20; GPT expected move >= 10x spread)
+VERSION = 5             # bump to discard a stored population produced by an older (flawed) scoring
 
 
 def load_universe(per="H1"):
@@ -40,7 +41,7 @@ def evaluate(U, g, cut):
     tr, va, ho, pos = [], [], [], 0
     for name, d in U.items():
         side, stop, td = tp.signals_full(g["tpl"], d, g["p"])
-        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0))
+        tr_ = bt.simulate(d["t"], d["o"], d["h"], d["l"], d["c"], side, stop, g["p"]["tgt"], int(g["p"]["hold"]), d["spread"], td, g["p"].get("be_at", 0.0), g["p"].get("trail", 0.0), COST_CAP)
         a = [r for t, r in tr_ if t < cut[0]]
         tr += a; va += [r for t, r in tr_ if cut[0] <= t < cut[1]]; ho += [r for t, r in tr_ if t >= cut[1]]
         pos += (sum(a) > 0) if a else 0

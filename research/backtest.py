@@ -6,7 +6,7 @@ import numpy as np
 SPREAD_BUFFER = 1.5
 
 
-def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=None, be_at=0.0, trail=0.0):
+def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=None, be_at=0.0, trail=0.0, max_cost=None):
     """side[i] in {-1,0,1} and stop[i] > 0 are known at the close of bar i. Returns a list of (entry_time_ms, r). target_dist, if given, overrides the fixed target multiple.
     Trade management (both off by default): be_at = once the trade has been +be_at R in profit, move the stop to entry (break-even);
     trail = once +trail R in profit, trail the stop trail R behind the best price. A new stop only applies from the NEXT bar (no look-ahead),
@@ -15,6 +15,8 @@ def simulate(t, o, h, l, c, side, stop, target_mult, hold, spread, target_dist=N
     while i < n - 2:
         s = side[i]
         if s == 0 or not (stop[i] > 0) or not np.isfinite(stop[i]):
+            i += 1; continue
+        if max_cost is not None and SPREAD_BUFFER * spread / stop[i] > max_cost:      # cost gate: the job pays less than it costs, so do not take it
             i += 1; continue
         entry = o[i + 1]; sd = stop[i]
         sl = entry - s * sd
