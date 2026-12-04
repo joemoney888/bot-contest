@@ -64,3 +64,4 @@ ts_utc,label,code,detail
 2026-12-04T14:35:42Z,Claude-C-v2,PRICE_DRIFT_SKIP,
 2026-12-04T14:50:31Z,ChatGPT-C-v1,PRICE_DRIFT_SKIP,
 2026-12-04T15:00:48Z,Claude-C-v2,ORDER_SENT,side=SELL lots=8.00 stop=81.14000 target=81.14 branch=FALLBACK
+2026-12-04T15:45:39Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.29 stop=21.87000 target=39.37 branch=
