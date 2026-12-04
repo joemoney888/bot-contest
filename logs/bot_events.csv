@@ -60,3 +60,4 @@ ts_utc,label,code,detail
 2026-12-04T08:35:42Z,Claude-A-v2,FINALIZE_SKIP,
 2026-12-04T08:40:34Z,Claude-A-v2,FINALIZE_SKIP,
 2026-12-04T08:45:54Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.58 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
+2026-12-04T10:30:40Z,Claude-A-v2,ORDER_SENT,side=SELL lots=3.23 stop=0.00200 target=0.002 branch=FALLBACK
