@@ -76,3 +76,19 @@ def test_doctor_audit_and_weights():
     assert doctor.audit(ok) == []
     w = doctor.weights({"a": {"gross": 0.1, "gross_best": 0.2}, "b": {"gross": 0.0, "gross_best": 0.09}, "c": {"gross": 0.0, "gross_best": 0.0}})
     assert w == {"a": 2.0, "b": 1.0, "c": 0.3}
+
+
+def test_gate_has_no_lookahead_and_recovers():
+    import gate
+    # 30 trades each 1 hour apart, each exits 30 min after entry: all completed before the next entry
+    good = [(i * 3600000, 0.5, i * 3600000 + 1800000) for i in range(30)]
+    taken, frac = gate.apply_gate(good, n=20, on=0.1, off=-0.05)
+    assert len(taken) == 10 and frac == 10 / 30                      # OFF for the first 20 (warm-up), then ON
+    # a trade that is still open at the next entry is NOT visible to the gate
+    overlap = [(i * 3600000, 0.5, i * 3600000 + 99 * 3600000) for i in range(30)]
+    assert gate.apply_gate(overlap, n=20, on=0.1, off=-0.05)[0] == []
+    # recovery: bad stretch turns it OFF, shadow keeps running, good stretch turns it ON again
+    seq = [(i * 3600000, 0.5 if i < 25 else (-0.5 if i < 50 else 0.5), i * 3600000 + 1000) for i in range(80)]
+    taken, _ = gate.apply_gate(seq, n=20, on=0.1, off=-0.05)
+    times = {t for t, _, _ in taken}
+    assert (45 * 3600000) not in times and (79 * 3600000) in times      # OFF after 20 bad trades, ON again after 20 good ones

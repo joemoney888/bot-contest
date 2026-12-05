@@ -7,7 +7,7 @@ template check; the holdout and forward columns are never used to rank, only to 
 import json, os, random, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import search as se, templates as tp, backtest as bt
+import search as se, templates as tp, backtest as bt, gate
 
 POLICY = os.path.join(se.OUT, "policy.json")
 REPORT = os.path.join(se.OUT, "doctor.md")
@@ -68,9 +68,17 @@ def run():
     except Exception:
         st = {}
     top = st.get("top", []) if st.get("version") == se.VERSION else []
-    rows, good = [], 0
-    for x in top[:10]:
+    rows, good, gate_rows = [], 0, []
+    for k, x in enumerate(top[:10]):
         f = audit(x)
+        if k < 5:                                   # random-timing test and stay-out switch (about 15 s each)
+            try:
+                ev = gate.evaluate_candidate(U, x["g"], cut)
+                if not (ev["mean_ho"] > 0 and ev["beats_null"]):
+                    f.append("holdout %+.3f R does not beat random timing (null 97.5th %+.3f)" % (ev["mean_ho"], ev["null_p975"]))
+                gate_rows.append((x["g"]["tpl"], ev))
+            except Exception as e:                  # a failed side-check must not stop the cycle
+                f.append("gate check failed: %s" % e)
         good += (not f)
         rows.append((x["g"]["tpl"], x["train"]["mean"], x["val"]["mean"], x["hold"]["n"], x["hold"]["mean"], f))
     verdict = "TRADE-WORTHY CANDIDATE EXISTS (still needs %d+ forward trades)" % FORWARD_MIN if good else "FLAT: no candidate passes the audit, so Ami would stay out"
@@ -82,6 +90,11 @@ def run():
     L += ["", "Templates with gross edge >= %.2f R: %s" % (GROSS_EDGE, ", ".join(alive) if alive else "none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.")]
     L += ["", "## Candidate audit (top 10)", "", "| template | train | val | holdout n | holdout | flags |", "|---|---|---|---|---|---|"]
     L += ["| %s | %+.3f | %+.3f | %d | %+.3f | %s |" % (a, b, c, d, e, "; ".join(f) or "none") for a, b, c, d, e, f in rows] or ["| (no candidates yet) | | | | | |"]
+    if gate_rows:
+        L += ["", "## Stay-out switch and shadow ledger (top 5; gate ON when last %d completed shadow trades average >= %+.2f R, OFF below %+.2f R)" % (gate.N_WIN, gate.ON_R, gate.OFF_R), "",
+              "| template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |", "|---|---|---|---|---|---|---|---|---|"]
+        L += ["| %s | %d | %.0f | %+.3f | %+.3f | %.0f%% | %.0f%% | %.1f | %.1f |" % (t, e["n"], 100 * e["gate_on_frac"], e["ungated_mean"], e["gated_mean"], 100 * e["pos_days_ungated"], 100 * e["pos_days_gated"], e["dd_ungated"], e["dd_gated"]) for t, e in gate_rows]
+        L += ["", "These columns cover the whole window, including the data each candidate was selected on, so a good gated number here is NOT evidence. Evidence is only the holdout and forward columns."]
     L += ["", "## What the doctor changed", "- `policy.json`: template search weights above (affects where Ami searches, never what counts as evidence).",
           "- Nothing else. Cost cap, holdout veto and forward evidence rules are fixed code and change only by a committed diff."]
     os.makedirs(se.OUT, exist_ok=True)
