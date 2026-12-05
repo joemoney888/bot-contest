@@ -57,7 +57,7 @@ void WriteSpecs(){
   int total=SymbolsTotal(false);
   for(int i=0;i<total;i++){
     string s=SymbolName(i,false);
-    SymbolSelect(s,true);   // needed so bid/ask/spread are populated
+    if(WantLog(s)) SymbolSelect(s,true);   // only subscribe to logged symbols (server has 1799)
     FileWrite(h,s,Clean(SymbolInfoString(s,SYMBOL_PATH)),Clean(SymbolInfoString(s,SYMBOL_DESCRIPTION)),
       (int)SymbolInfoInteger(s,SYMBOL_DIGITS),SymbolInfoDouble(s,SYMBOL_TRADE_CONTRACT_SIZE),
       SymbolInfoDouble(s,SYMBOL_TRADE_TICK_SIZE),SymbolInfoDouble(s,SYMBOL_TRADE_TICK_VALUE),
