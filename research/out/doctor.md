@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 03:46 UTC)
+# Ami doctor (2026-12-05 04:08 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -22,24 +22,24 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.891 | +0.895 | 32 | -0.191 | holdout not positive; holdout -0.191 R does not beat random timing (null 97.5th +0.347) |
-| momentum | +0.787 | +0.921 | 32 | +0.182 | none |
-| momentum | +0.785 | +0.957 | 32 | -0.367 | holdout not positive; holdout -0.367 R does not beat random timing (null 97.5th -0.135) |
+| momentum | +0.893 | +0.895 | 32 | -0.189 | holdout not positive; holdout -0.189 R does not beat random timing (null 97.5th +0.348) |
+| momentum | +0.802 | +0.844 | 32 | +0.160 | none |
+| momentum | +0.793 | +0.808 | 32 | -0.302 | holdout not positive; holdout -0.302 R does not beat random timing (null 97.5th -0.016) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.360) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.360) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
-| tod | +0.464 | +0.470 | 191 | -0.171 | holdout not positive |
-| tod | +0.463 | +0.488 | 191 | -0.157 | holdout not positive |
-| tod | +0.438 | +0.447 | 180 | -0.188 | holdout not positive |
-| va_continuation | +0.369 | +0.333 | 16 | +0.069 | holdout too small (n=16) |
+| tod | +0.466 | +0.468 | 191 | -0.169 | holdout not positive |
+| tod | +0.466 | +0.486 | 191 | -0.155 | holdout not positive |
+| tod | +0.452 | +0.453 | 187 | -0.176 | holdout not positive |
+| ema_cross | +0.447 | +0.426 | 32 | +0.450 | none |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
 | template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |
 |---|---|---|---|---|---|---|---|---|
-| momentum | 120 | 72 | +0.604 | +0.541 | 45% | 55% | 18.8 | 13.7 |
-| momentum | 117 | 70 | +0.669 | +0.565 | 48% | 44% | 15.7 | 15.7 |
-| momentum | 115 | 69 | +0.527 | +0.514 | 45% | 43% | 17.8 | 12.5 |
+| momentum | 120 | 72 | +0.605 | +0.542 | 45% | 55% | 18.8 | 13.7 |
+| momentum | 117 | 70 | +0.641 | +0.538 | 52% | 50% | 15.7 | 15.7 |
+| momentum | 115 | 75 | +0.494 | +0.645 | 45% | 45% | 17.8 | 12.5 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
 
