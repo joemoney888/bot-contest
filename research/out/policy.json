@@ -1,5 +1,5 @@
 {
- "made": "2026-12-05T03:24:33Z",
+ "made": "2026-12-05T03:46:18Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -67,5 +67,5 @@
    "gross_best": 0.1641
   }
  },
- "verdict": "FLAT: no candidate passes the audit, so Ami would stay out"
+ "verdict": "TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)"
 }
