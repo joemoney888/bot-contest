@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-05 10:26 UTC. Generation 10769, 290651 strategies tested over 90 instruments. 
-Multiple-testing note: with 290651 candidates tried, a single in-sample result needs |t| of about 5.0 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-05 10:49 UTC. Generation 11143, 300605 strategies tested over 90 instruments. 
+Multiple-testing note: with 300605 candidates tried, a single in-sample result needs |t| of about 5.0 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
@@ -13,7 +13,7 @@ Multiple-testing note: with 290651 candidates tried, a single in-sample result n
 | 7 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 8 | tod {"hour": 21, "trend": 11, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.513} | 329 / +0.497 | 161 / +0.483 | 175 / -0.221 | 0 / +0.000 | +0.00 |
 | 9 | tod {"hour": 21, "trend": 12, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.513} | 319 / +0.483 | 161 / +0.480 | 172 / -0.242 | 0 / +0.000 | +0.00 |
-| 10 | va_continuation {"look": 18, "k_out": 4, "tol": 0.264, "vz": 1.827, "rmin": 1.338, "buf": 1.181, "h0": 11, "span": 3, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 45 / +0.470 | 20 / +0.726 | 13 / +0.217 | 0 / +0.000 | +0.00 |
-| 11 | va_continuation {"look": 18, "k_out": 4, "tol": 0.264, "vz": 1.827, "rmin": 1.338, "buf": 1.181, "h0": 10, "span": 4, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 45 / +0.470 | 20 / +0.726 | 13 / +0.217 | 0 / +0.000 | +0.00 |
+| 10 | orb {"hour": 19, "bars": 2, "k_atr": 0.89, "tgt": 3.048, "hold": 11, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.464, "trail": 1.514} | 307 / +0.471 | 102 / +0.472 | 152 / -0.142 | 0 / +0.000 | +0.00 |
+| 11 | va_continuation {"look": 18, "k_out": 4, "tol": 0.264, "vz": 1.827, "rmin": 1.338, "buf": 1.181, "h0": 11, "span": 3, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 45 / +0.470 | 20 / +0.726 | 13 / +0.217 | 0 / +0.000 | +0.00 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
