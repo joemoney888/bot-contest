@@ -66,3 +66,13 @@ def test_cost_gate_skips_expensive_trades():
     assert len(bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.5, max_cost=None)) == 1
     assert bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.5, max_cost=0.2) == []      # 1.5 x 0.5 / 1 = 0.75 R > 0.2 R
     assert len(bt.simulate(t, o, h, l, c, side, stop, 1.0, 5, spread=0.05, max_cost=0.2)) == 1  # 0.075 R passes
+
+
+def test_doctor_audit_and_weights():
+    import doctor
+    bad = {"train": {"mean": 0.1, "n": 50}, "val": {"mean": 4.0, "n": 20}, "hold": {"n": 40, "mean": -0.2}}
+    assert len(doctor.audit(bad)) == 2
+    ok = {"train": {"mean": 0.2, "n": 50}, "val": {"mean": 0.25, "n": 20}, "hold": {"n": 40, "mean": 0.1}}
+    assert doctor.audit(ok) == []
+    w = doctor.weights({"a": {"gross": 0.1, "gross_best": 0.2}, "b": {"gross": 0.0, "gross_best": 0.09}, "c": {"gross": 0.0, "gross_best": 0.0}})
+    assert w == {"a": 2.0, "b": 1.0, "c": 0.3}

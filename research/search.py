@@ -56,8 +56,17 @@ def rand_param(spec):
     return random.randint(int(lo), int(hi)) if kind == "i" else round(random.uniform(lo, hi), 3)
 
 
+def policy_weights():
+    """Template search weights written by doctor.py (where to look, never what counts as evidence). Missing file = uniform."""
+    try:
+        return json.load(open(os.path.join(OUT, "policy.json")))["weights"]
+    except Exception:
+        return {}
+
+
 def random_genome():
-    tpl = random.choice(list(tp.TEMPLATES))
+    names = list(tp.TEMPLATES); w = policy_weights()
+    tpl = random.choices(names, weights=[max(0.05, float(w.get(n, 1.0))) for n in names])[0]
     return {"tpl": tpl, "p": {k: rand_param(v) for k, v in tp.space(tpl).items()}}
 
 

@@ -38,6 +38,10 @@ jobs:
         working-directory: research
         continue-on-error: true
         run: python av_feed.py
+      - name: Doctor (self-check: which ideas earn, which candidates are trustworthy)
+        working-directory: research
+        continue-on-error: true
+        run: python doctor.py
       - name: Search (about 20 minutes)
         working-directory: research
         run: python search.py 1200 H1

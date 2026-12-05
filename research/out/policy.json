@@ -1,0 +1,71 @@
+{
+ "made": "2026-12-05T00:00:26Z",
+ "weights": {
+  "va_reversion": 0.3,
+  "va_continuation": 1.0,
+  "swing_retest": 0.3,
+  "donchian": 0.3,
+  "ema_cross": 1.0,
+  "rsi_rev": 0.3,
+  "momentum": 1.0,
+  "tod": 0.3,
+  "orb": 1.0
+ },
+ "health": {
+  "va_reversion": {
+   "n": 2,
+   "gross": -0.039,
+   "net": -0.1595,
+   "gross_best": -0.0333
+  },
+  "va_continuation": {
+   "n": 5,
+   "gross": -0.0416,
+   "net": -0.0806,
+   "gross_best": 0.1111
+  },
+  "swing_retest": {
+   "n": 12,
+   "gross": -0.0235,
+   "net": -0.0853,
+   "gross_best": -0.0017
+  },
+  "donchian": {
+   "n": 12,
+   "gross": -0.0395,
+   "net": -0.079,
+   "gross_best": 0.0434
+  },
+  "ema_cross": {
+   "n": 12,
+   "gross": -0.0281,
+   "net": -0.0991,
+   "gross_best": 0.1135
+  },
+  "rsi_rev": {
+   "n": 6,
+   "gross": -0.0657,
+   "net": -0.1523,
+   "gross_best": 0.0405
+  },
+  "momentum": {
+   "n": 12,
+   "gross": 0.0169,
+   "net": -0.0466,
+   "gross_best": 0.127
+  },
+  "tod": {
+   "n": 12,
+   "gross": -0.0555,
+   "net": -0.094,
+   "gross_best": 0.0535
+  },
+  "orb": {
+   "n": 12,
+   "gross": -0.0055,
+   "net": -0.0708,
+   "gross_best": 0.1641
+  }
+ },
+ "verdict": "FLAT: no candidate passes the audit, so Ami would stay out"
+}
