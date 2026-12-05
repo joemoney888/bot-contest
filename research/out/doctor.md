@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 05:38 UTC)
+# Ami doctor (2026-12-05 06:01 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -28,10 +28,10 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.348) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.348) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
-| tod | +0.477 | +0.477 | 172 | -0.232 | holdout not positive |
-| tod | +0.490 | +0.473 | 175 | -0.224 | holdout not positive |
-| tod | +0.469 | +0.468 | 191 | -0.169 | holdout not positive |
-| va_continuation | +0.436 | +0.702 | 13 | +0.215 | holdout too small (n=13) |
+| tod | +0.494 | +0.480 | 175 | -0.225 | holdout not positive |
+| tod | +0.480 | +0.485 | 172 | -0.236 | holdout not positive |
+| va_continuation | +0.469 | +0.724 | 13 | +0.215 | holdout too small (n=13) |
+| va_continuation | +0.469 | +0.724 | 13 | +0.215 | holdout too small (n=13) |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
