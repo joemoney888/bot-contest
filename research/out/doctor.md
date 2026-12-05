@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 21:57 UTC)
+# Ami doctor (2026-12-05 22:19 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -8,12 +8,12 @@
 |---|---|---|---|---|
 | momentum | +0.019 | -0.045 | +0.121 | 1.0 |
 | orb | +0.003 | -0.062 | +0.167 | 1.0 |
-| swing_retest | -0.024 | -0.087 | +0.004 | 0.3 |
+| swing_retest | -0.024 | -0.087 | +0.003 | 0.3 |
 | ema_cross | -0.027 | -0.099 | +0.118 | 1.0 |
 | va_continuation | -0.032 | -0.094 | +0.108 | 1.0 |
 | donchian | -0.037 | -0.076 | +0.035 | 0.3 |
 | va_reversion | -0.041 | -0.159 | -0.032 | 0.3 |
-| tod | -0.054 | -0.092 | +0.055 | 0.3 |
+| tod | -0.052 | -0.091 | +0.055 | 0.3 |
 | rsi_rev | -0.062 | -0.150 | +0.057 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
@@ -25,8 +25,8 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | momentum | +0.894 | +0.896 | 32 | -0.188 | holdout not positive; holdout -0.188 R does not beat random timing (null 97.5th +0.354) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
 | momentum | +0.794 | +0.804 | 32 | -0.311 | holdout not positive; holdout -0.311 R does not beat random timing (null 97.5th -0.031) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.277 R does not beat random timing (null 97.5th -0.315) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.277 R does not beat random timing (null 97.5th -0.315) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.268 R does not beat random timing (null 97.5th -0.312) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.268 R does not beat random timing (null 97.5th -0.312) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | va_continuation | +0.485 | +0.607 | 14 | +0.119 | holdout too small (n=14) |
 | va_continuation | +0.485 | +0.607 | 13 | +0.218 | holdout too small (n=13) |
