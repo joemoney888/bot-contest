@@ -334,3 +334,6 @@ ts_utc,label,code,detail
 2026-12-05T11:55:35Z,GLM-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-05T11:55:36Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-05T11:55:36Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T18:35:43Z,GLM-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T18:35:44Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T18:35:44Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
