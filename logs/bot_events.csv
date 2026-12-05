@@ -250,3 +250,17 @@ ts_utc,label,code,detail
 2026-12-05T11:25:35Z,GLM-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-05T11:25:35Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-05T11:25:36Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:29Z,ChatGPT-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:30Z,ChatGPT-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:30Z,Claude-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:31Z,Claude-A-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:31Z,Claude-B-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:32Z,Claude-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:32Z,Claude-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:33Z,Claude-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:34Z,GLM-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:34Z,GLM-A-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:35Z,GLM-B-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:35Z,GLM-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:36Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T11:30:36Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
