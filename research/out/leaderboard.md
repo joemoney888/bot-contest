@@ -1,19 +1,19 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-04 23:51 UTC. Generation 128139, 2581901 strategies tested over 90 instruments. 
-Multiple-testing note: with 2581901 candidates tried, a single in-sample result needs |t| of about 5.4 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-05 00:12 UTC. Generation 274, 8909 strategies tested over 90 instruments. 
+Multiple-testing note: with 8909 candidates tried, a single in-sample result needs |t| of about 4.3 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
-| 1 | CHAMPION rsi_rev {"n": 25, "lo": 32.623, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 40 / +0.926 | 22 / +4.358 | 9 / -0.192 | 1 / -2.114 | -2.11 |
-| 3 | rsi_rev {"n": 22, "lo": 30.73, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 40 / +0.896 | 24 / +4.023 | 10 / -0.362 | 1 / -2.114 | -2.11 |
-| 4 | rsi_rev {"n": 23, "lo": 31.435, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 40 / +0.896 | 24 / +3.967 | 10 / -0.292 | 1 / -2.114 | -2.11 |
-| 5 | rsi_rev {"n": 29, "lo": 34.997, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 40 / +0.870 | 27 / +2.668 | 9 / -0.398 | 1 / -2.114 | -2.11 |
-| 6 | rsi_rev {"n": 30, "lo": 35.434, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 40 / +0.870 | 25 / +2.646 | 8 / -1.347 | 1 / -2.114 | -2.11 |
-| 7 | rsi_rev {"n": 12, "lo": 20.003, "k_atr": 0.875, "tgt": 0.0, "hold": 53, "fade": 0, "htf": 1, "htf_w": 3} | 46 / +0.810 | 38 / +0.996 | 18 / +0.207 | 1 / -0.719 | -0.72 |
-| 8 | rsi_rev {"n": 28, "lo": 34.577, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 42 / +0.777 | 28 / +3.255 | 10 / -0.327 | 1 / -2.114 | -2.11 |
-| 9 | rsi_rev {"n": 30, "lo": 35.504, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 42 / +0.777 | 25 / +2.646 | 8 / -1.347 | 1 / -2.114 | -2.11 |
-| 10 | rsi_rev {"n": 27, "lo": 34.177, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 43 / +0.732 | 29 / +3.105 | 11 / -0.408 | 1 / -2.114 | -2.11 |
-| 11 | rsi_rev {"n": 26, "lo": 33.703, "k_atr": 0.8, "tgt": 0.0, "hold": 44, "fade": 0, "htf": 1, "htf_w": 2} | 45 / +0.627 | 29 / +2.655 | 10 / -0.294 | 1 / -2.114 | -2.11 |
+| 1 | CHAMPION rsi_rev {"n": 21, "lo": 25.056, "k_atr": 0.993, "tgt": 3.929, "hold": 44, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.148, "trail": 3.0} | 105 / +0.434 | 67 / +0.441 | 112 / +0.002 | 0 / +0.000 | +0.00 |
+| 2 | rsi_rev {"n": 30, "lo": 27.823, "k_atr": 0.993, "tgt": 3.975, "hold": 31, "fade": 0, "htf": 0, "htf_w": 4, "be_at": 0.0, "trail": 2.757} | 62 / +0.473 | 38 / +0.538 | 95 / -0.313 | 0 / +0.000 | +0.00 |
+| 3 | rsi_rev {"n": 30, "lo": 27.823, "k_atr": 0.993, "tgt": 3.975, "hold": 31, "fade": 0, "htf": 0, "htf_w": 3, "be_at": 0.148, "trail": 2.807} | 62 / +0.471 | 38 / +0.532 | 95 / -0.278 | 0 / +0.000 | +0.00 |
+| 4 | rsi_rev {"n": 30, "lo": 27.823, "k_atr": 0.993, "tgt": 3.975, "hold": 31, "fade": 0, "htf": 0, "htf_w": 5, "be_at": 0.0, "trail": 2.807} | 62 / +0.471 | 38 / +0.532 | 95 / -0.278 | 0 / +0.000 | +0.00 |
+| 5 | rsi_rev {"n": 30, "lo": 27.823, "k_atr": 0.993, "tgt": 3.929, "hold": 31, "fade": 0, "htf": 0, "htf_w": 6, "be_at": 0.0, "trail": 2.767} | 62 / +0.461 | 38 / +0.527 | 95 / -0.320 | 0 / +0.000 | +0.00 |
+| 6 | rsi_rev {"n": 30, "lo": 27.823, "k_atr": 0.993, "tgt": 3.929, "hold": 31, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.148, "trail": 2.807} | 62 / +0.460 | 38 / +0.523 | 95 / -0.285 | 0 / +0.000 | +0.00 |
+| 7 | rsi_rev {"n": 21, "lo": 25.056, "k_atr": 0.993, "tgt": 3.929, "hold": 44, "fade": 0, "htf": 0, "htf_w": 6, "be_at": 0.148, "trail": 2.828} | 105 / +0.441 | 67 / +0.442 | 112 / -0.023 | 0 / +0.000 | +0.00 |
+| 8 | rsi_rev {"n": 21, "lo": 25.056, "k_atr": 0.993, "tgt": 3.929, "hold": 44, "fade": 0, "htf": 0, "htf_w": 3, "be_at": 0.148, "trail": 2.828} | 105 / +0.441 | 67 / +0.442 | 112 / -0.023 | 0 / +0.000 | +0.00 |
+| 10 | rsi_rev {"n": 21, "lo": 25.056, "k_atr": 0.993, "tgt": 3.929, "hold": 44, "fade": 0, "htf": 0, "htf_w": 4, "be_at": 0.148, "trail": 3.0} | 105 / +0.434 | 67 / +0.441 | 112 / +0.002 | 0 / +0.000 | +0.00 |
+| 11 | rsi_rev {"n": 21, "lo": 25.056, "k_atr": 0.993, "tgt": 3.929, "hold": 44, "fade": 0, "htf": 0, "htf_w": 5, "be_at": 0.148, "trail": 3.0} | 105 / +0.434 | 67 / +0.441 | 112 / +0.002 | 0 / +0.000 | +0.00 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
