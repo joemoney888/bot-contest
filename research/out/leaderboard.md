@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-05 04:51 UTC. Generation 5565, 151532 strategies tested over 90 instruments. 
-Multiple-testing note: with 151532 candidates tried, a single in-sample result needs |t| of about 4.9 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-05 05:14 UTC. Generation 5831, 158782 strategies tested over 90 instruments. 
+Multiple-testing note: with 158782 candidates tried, a single in-sample result needs |t| of about 4.9 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
@@ -12,9 +12,9 @@ Multiple-testing note: with 151532 candidates tried, a single in-sample result n
 | 5 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 4, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 6 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 3, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 7 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
-| 8 | tod {"hour": 21, "trend": 10, "k_atr": 0.902, "tgt": 4.0, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.696, "trail": 1.446} | 375 / +0.466 | 177 / +0.468 | 191 / -0.169 | 0 / +0.000 | +0.00 |
-| 9 | tod {"hour": 21, "trend": 11, "k_atr": 0.902, "tgt": 4.0, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.696, "trail": 1.446} | 368 / +0.466 | 172 / +0.486 | 191 / -0.155 | 0 / +0.000 | +0.00 |
-| 10 | tod {"hour": 21, "trend": 12, "k_atr": 0.8, "tgt": 3.647, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.696, "trail": 1.446} | 319 / +0.472 | 161 / +0.458 | 172 / -0.235 | 0 / +0.000 | +0.00 |
-| 11 | ema_cross {"fast": 40, "slow": 106, "k_atr": 1.61, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 2.0, "trail": 0.0} | 108 / +0.519 | 38 / +0.427 | 33 / +0.172 | 0 / +0.000 | +0.00 |
+| 8 | tod {"hour": 21, "trend": 12, "k_atr": 0.8, "tgt": 3.647, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.869, "trail": 1.465} | 319 / +0.474 | 161 / +0.479 | 172 / -0.228 | 0 / +0.000 | +0.00 |
+| 9 | tod {"hour": 21, "trend": 11, "k_atr": 0.902, "tgt": 4.0, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.689, "trail": 1.446} | 368 / +0.468 | 172 / +0.486 | 191 / -0.155 | 0 / +0.000 | +0.00 |
+| 10 | tod {"hour": 21, "trend": 10, "k_atr": 0.902, "tgt": 4.0, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.689, "trail": 1.446} | 375 / +0.469 | 177 / +0.468 | 191 / -0.169 | 0 / +0.000 | +0.00 |
+| 11 | ema_cross {"fast": 40, "slow": 106, "k_atr": 1.615, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 2.0, "trail": 0.0} | 108 / +0.527 | 38 / +0.427 | 33 / +0.172 | 0 / +0.000 | +0.00 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
