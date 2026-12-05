@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 09:21 UTC)
+# Ami doctor (2026-12-05 09:44 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -22,7 +22,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.894 | +0.896 | 32 | -0.189 | holdout not positive; holdout -0.188 R does not beat random timing (null 97.5th +0.353) |
+| momentum | +0.894 | +0.896 | 32 | -0.188 | holdout not positive; holdout -0.188 R does not beat random timing (null 97.5th +0.354) |
 | momentum | +0.871 | +0.849 | 32 | +0.168 | none |
 | momentum | +0.793 | +0.804 | 32 | -0.311 | holdout not positive; holdout -0.311 R does not beat random timing (null 97.5th -0.031) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.310 R does not beat random timing (null 97.5th -0.340) |
