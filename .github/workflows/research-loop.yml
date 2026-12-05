@@ -38,7 +38,7 @@ jobs:
         working-directory: research
         continue-on-error: true
         run: python av_feed.py
-      - name: Doctor (self-check: which ideas earn, which candidates are trustworthy)
+      - name: "Doctor (self-check of ideas and candidates)"
         working-directory: research
         continue-on-error: true
         run: python doctor.py
