@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 15:15 UTC)
+# Ami doctor (2026-12-05 15:37 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -31,7 +31,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | tod | +0.489 | +0.483 | 175 | -0.219 | holdout not positive |
 | va_continuation | +0.483 | +0.612 | 13 | +0.217 | holdout too small (n=13) |
 | tod | +0.483 | +0.480 | 172 | -0.242 | holdout not positive |
-| orb | +0.471 | +0.472 | 152 | -0.142 | holdout not positive |
+| orb | +0.476 | +0.480 | 148 | -0.157 | holdout not positive |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
