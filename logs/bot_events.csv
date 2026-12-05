@@ -68,3 +68,17 @@ ts_utc,label,code,detail
 2026-12-04T18:30:51Z,GLM-B-v2,ORDER_SENT,side=SELL lots=0.27 stop=23.56000 target=23.56 branch=ACTIVITY_atr
 2026-12-04T19:15:43Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.35 stop=18.07000 target=38.24 branch=
 2026-12-04T20:45:45Z,Claude-B-v2,TIME_EXIT,"""sent"""
+2026-12-05T08:10:30Z,ChatGPT-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:31Z,ChatGPT-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:33Z,Claude-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:34Z,Claude-A-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:35Z,Claude-B-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:36Z,Claude-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:38Z,Claude-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:39Z,Claude-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:40Z,GLM-A-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:41Z,GLM-A-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:42Z,GLM-B-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:43Z,GLM-B-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:44Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
+2026-12-05T08:10:45Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
