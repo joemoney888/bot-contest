@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 03:08 UTC)
+# Ami doctor (2026-12-05 03:11 UTC)
 
 **Verdict: FLAT: no candidate passes the audit, so Ami would stay out**
 
@@ -25,20 +25,11 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | rsi_rev | +0.504 | +0.529 | 97 | -0.327 | holdout not positive; holdout -0.327 R does not beat random timing (null 97.5th -0.361) |
 | rsi_rev | +0.504 | +0.529 | 97 | -0.327 | holdout not positive; holdout -0.327 R does not beat random timing (null 97.5th -0.361) |
 | rsi_rev | +0.504 | +0.529 | 97 | -0.327 | holdout not positive; holdout -0.327 R does not beat random timing (null 97.5th -0.361) |
-| rsi_rev | +0.504 | +0.529 | 97 | -0.327 | holdout not positive; holdout -0.327 R does not beat random timing (null 97.5th -0.361) |
-| rsi_rev | +0.504 | +0.529 | 97 | -0.327 | holdout not positive; holdout -0.327 R does not beat random timing (null 97.5th -0.361) |
-| rsi_rev | +0.504 | +0.490 | 104 | -0.283 | holdout not positive |
-| rsi_rev | +0.504 | +0.490 | 104 | -0.283 | holdout not positive |
-| rsi_rev | +0.504 | +0.490 | 104 | -0.283 | holdout not positive |
-| rsi_rev | +0.504 | +0.490 | 104 | -0.283 | holdout not positive |
-| rsi_rev | +0.504 | +0.490 | 104 | -0.283 | holdout not positive |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
 | template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |
 |---|---|---|---|---|---|---|---|---|
-| rsi_rev | 203 | 43 | +0.112 | +0.592 | 58% | 65% | 83.8 | 11.7 |
-| rsi_rev | 203 | 43 | +0.112 | +0.592 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.112 | +0.592 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.112 | +0.592 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.112 | +0.592 | 58% | 65% | 83.8 | 11.7 |

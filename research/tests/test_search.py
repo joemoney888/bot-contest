@@ -26,3 +26,10 @@ def test_niche_merges_stop_target_clones_and_veto():
     b = {"tpl": "momentum", "p": {"n": 17, "thr": 5.967, "k_atr": 3.1, "tgt": 3.7, "hold": 20, "fade": 1}}
     assert se.niche(a) == se.niche(b)
     assert se.vetoed({"hold": {"n": 100, "mean": -0.2}}) and not se.vetoed({"hold": {"n": 10, "mean": -0.2}}) and not se.vetoed({"hold": {"n": 100, "mean": 0.1}})
+
+
+def test_cap_per_template_keeps_variety():
+    ranked = [{"g": {"tpl": "rsi_rev"}, "fit": 1 - i * 0.01} for i in range(6)] + [{"g": {"tpl": "orb"}, "fit": 0.1}, {"g": {"tpl": "donchian"}, "fit": 0.05}]
+    out = se.cap_per_template(ranked)
+    assert [x["g"]["tpl"] for x in out].count("rsi_rev") == 3 and {"orb", "donchian"} <= {x["g"]["tpl"] for x in out}
+    assert [x["fit"] for x in out] == sorted([x["fit"] for x in out], reverse=True)

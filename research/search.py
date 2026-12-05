@@ -94,6 +94,19 @@ def niche(g):
     return g["tpl"] + json.dumps(core, sort_keys=True)
 
 
+PER_TEMPLATE = 3        # at most this many leaderboard entries per template, so one idea's setting tweaks cannot fill the whole leaderboard
+
+
+def cap_per_template(ranked, k=PER_TEMPLATE):
+    """Keep the best k entries of each template, preserving the fitness order."""
+    seen, out = {}, []
+    for x in ranked:
+        t = x["g"]["tpl"]
+        if seen.get(t, 0) < k:
+            seen[t] = seen.get(t, 0) + 1; out.append(x)
+    return out
+
+
 def vetoed(x):
     """Holdout veto: a candidate whose untouched holdout is clearly negative is not promoted (the holdout is never used to rank, only to refuse)."""
     return x["hold"]["n"] >= 30 and x["hold"]["mean"] <= 0
@@ -144,7 +157,7 @@ def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
         best = {}
         for x in sorted(st["top"], key=lambda x: -x["fit"]):                 # diversity: one entry per template + core parameters (stop/target tweaks of one idea are clones)
             best.setdefault(niche(x["g"]), x)
-        st["top"] = sorted(best.values(), key=lambda x: -x["fit"])[:pop_k]
+        st["top"] = cap_per_template(sorted(best.values(), key=lambda x: -x["fit"]))[:pop_k]
         st["generation"] += 1
         if time.time() > t_end:
             break
