@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-05 15:12 UTC. Generation 16025, 429195 strategies tested over 90 instruments. 
-Multiple-testing note: with 429195 candidates tried, a single in-sample result needs |t| of about 5.1 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-05 15:35 UTC. Generation 16294, 436523 strategies tested over 90 instruments. 
+Multiple-testing note: with 436523 candidates tried, a single in-sample result needs |t| of about 5.1 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
@@ -15,6 +15,6 @@ Multiple-testing note: with 429195 candidates tried, a single in-sample result n
 | 8 | tod {"hour": 21, "trend": 11, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.503} | 329 / +0.489 | 161 / +0.483 | 175 / -0.219 | 0 / +0.000 | +0.00 |
 | 9 | va_continuation {"look": 18, "k_out": 4, "tol": 0.31, "vz": 1.827, "rmin": 1.372, "buf": 1.178, "h0": 11, "span": 3, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 44 / +0.483 | 21 / +0.612 | 13 / +0.217 | 0 / +0.000 | +0.00 |
 | 10 | tod {"hour": 21, "trend": 12, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.513} | 319 / +0.483 | 161 / +0.480 | 172 / -0.242 | 0 / +0.000 | +0.00 |
-| 11 | orb {"hour": 19, "bars": 2, "k_atr": 0.89, "tgt": 3.05, "hold": 11, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.464, "trail": 1.514} | 307 / +0.471 | 102 / +0.472 | 152 / -0.142 | 0 / +0.000 | +0.00 |
+| 11 | orb {"hour": 19, "bars": 2, "k_atr": 0.888, "tgt": 3.05, "hold": 11, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.464, "trail": 1.608} | 307 / +0.476 | 105 / +0.480 | 148 / -0.157 | 0 / +0.000 | +0.00 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
