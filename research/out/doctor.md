@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 04:54 UTC)
+# Ami doctor (2026-12-05 05:16 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,15 +6,15 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.017 | -0.047 | +0.125 | 1.0 |
+| momentum | +0.017 | -0.046 | +0.125 | 1.0 |
 | orb | -0.005 | -0.070 | +0.164 | 1.0 |
-| swing_retest | -0.024 | -0.086 | -0.002 | 0.3 |
+| swing_retest | -0.024 | -0.086 | -0.003 | 0.3 |
 | ema_cross | -0.028 | -0.099 | +0.114 | 1.0 |
-| donchian | -0.039 | -0.079 | +0.043 | 0.3 |
+| donchian | -0.039 | -0.079 | +0.041 | 0.3 |
+| va_continuation | -0.041 | -0.080 | +0.111 | 1.0 |
 | va_reversion | -0.042 | -0.160 | -0.033 | 0.3 |
-| va_continuation | -0.042 | -0.081 | +0.111 | 1.0 |
 | tod | -0.055 | -0.094 | +0.053 | 0.3 |
-| rsi_rev | -0.065 | -0.152 | +0.044 | 0.3 |
+| rsi_rev | -0.064 | -0.151 | +0.047 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
 
@@ -25,13 +25,13 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | momentum | +0.894 | +0.896 | 32 | -0.189 | holdout not positive; holdout -0.188 R does not beat random timing (null 97.5th +0.353) |
 | momentum | +0.802 | +0.844 | 32 | +0.160 | none |
 | momentum | +0.793 | +0.808 | 32 | -0.302 | holdout not positive; holdout -0.302 R does not beat random timing (null 97.5th -0.016) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.360) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.360) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.348) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.348) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
-| tod | +0.466 | +0.468 | 191 | -0.169 | holdout not positive |
-| tod | +0.466 | +0.486 | 191 | -0.155 | holdout not positive |
-| tod | +0.472 | +0.458 | 172 | -0.235 | holdout not positive |
-| ema_cross | +0.519 | +0.427 | 33 | +0.172 | none |
+| tod | +0.474 | +0.479 | 172 | -0.228 | holdout not positive |
+| tod | +0.468 | +0.486 | 191 | -0.155 | holdout not positive |
+| tod | +0.469 | +0.468 | 191 | -0.169 | holdout not positive |
+| ema_cross | +0.527 | +0.427 | 33 | +0.172 | none |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
