@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-05 16:00 UTC)
+# Ami doctor (2026-12-05 16:22 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -7,12 +7,12 @@
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
 | momentum | +0.018 | -0.045 | +0.121 | 1.0 |
-| orb | -0.001 | -0.065 | +0.163 | 1.0 |
+| orb | +0.001 | -0.065 | +0.165 | 1.0 |
 | swing_retest | -0.024 | -0.087 | +0.002 | 0.3 |
 | ema_cross | -0.028 | -0.099 | +0.118 | 1.0 |
 | va_continuation | -0.033 | -0.094 | +0.108 | 1.0 |
-| donchian | -0.039 | -0.079 | +0.040 | 0.3 |
-| va_reversion | -0.042 | -0.160 | -0.033 | 0.3 |
+| donchian | -0.039 | -0.079 | +0.041 | 0.3 |
+| va_reversion | -0.042 | -0.160 | -0.034 | 0.3 |
 | tod | -0.054 | -0.092 | +0.055 | 0.3 |
 | rsi_rev | -0.064 | -0.153 | +0.059 | 0.3 |
 
@@ -31,7 +31,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | tod | +0.489 | +0.483 | 175 | -0.219 | holdout not positive |
 | va_continuation | +0.483 | +0.612 | 13 | +0.217 | holdout too small (n=13) |
 | va_continuation | +0.483 | +0.612 | 14 | +0.118 | holdout too small (n=14) |
-| tod | +0.483 | +0.480 | 172 | -0.242 | holdout not positive |
+| va_continuation | +0.483 | +0.612 | 13 | +0.217 | holdout too small (n=13) |
 
 ## Stay-out switch and shadow ledger (top 5; gate ON when last 20 completed shadow trades average >= +0.10 R, OFF below -0.05 R)
 
