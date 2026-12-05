@@ -1,14 +1,14 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-05 23:02 UTC. Generation 23246, 622039 strategies tested over 90 instruments. 
-Multiple-testing note: with 622039 candidates tried, a single in-sample result needs |t| of about 5.2 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-05 23:25 UTC. Generation 23517, 629384 strategies tested over 90 instruments. 
+Multiple-testing note: with 629384 candidates tried, a single in-sample result needs |t| of about 5.2 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
 | 1 | CHAMPION momentum {"n": 30, "thr": 6.0, "k_atr": 1.969, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.89} | 45 / +0.873 | 41 / +0.912 | 32 / +0.167 | 0 / +0.000 | +0.00 |
 | 2 | momentum {"n": 32, "thr": 6.0, "k_atr": 1.683, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.143, "trail": 2.098} | 50 / +0.894 | 38 / +0.896 | 32 / -0.188 | 0 / +0.000 | +0.00 |
 | 3 | momentum {"n": 30, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.887} | 45 / +0.874 | 41 / +0.912 | 32 / +0.168 | 0 / +0.000 | +0.00 |
-| 4 | momentum {"n": 31, "thr": 6.0, "k_atr": 1.964, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.751} | 41 / +0.794 | 42 / +0.804 | 32 / -0.311 | 0 / +0.000 | +0.00 |
+| 4 | momentum {"n": 31, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 44, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.887} | 41 / +0.828 | 42 / +0.887 | 32 / -0.378 | 0 / +0.000 | +0.00 |
 | 5 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 4, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 6 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 3, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 7 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
