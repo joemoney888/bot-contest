@@ -1,0 +1,14 @@
+idea: Trading Ranch NQ opening-range family (five public strategy pages, supplied 5 Dec 2026)
+status: not coded; out-of-sample test proposed, not registered
+source: thetradingranch.com strategy pages (PDF printouts 5 Dec 2026). Backtest 2025-01-02 to 2026-12-04 combined with the site's own forward log (not separable); full trade logs are paywalled (Traders Gold Club).
+instrument/timeframe: NQ and Micro NQ, 1 micro, "estimated commission and slippage included"; windows 1.9 years only.
+claimed results (implied R = average trade / dollar risk):
+  OG 15m ORB (plain breakout, target 1 range, BE at 50% of way to target, skip if >20% of range already run): 343 trades, -$210, PF 0.99, win/BE/loss 32.4/36.7/30.9%. Long only: +$630, PF 1.03.
+  Sunrise 90m Pre-ORR (long only; pre-market range 08:00-09:30 ET; from 09:35 dip below range low then buy back above; target +150 pts, stop -75 pts below low; entries to 12:30): 344 trades, +$12,010, PF 1.43, win 45.1%, avg $35 = about +0.23R. Variant "Golden Sunrise" (07:45-08:00 15m candle closes below EMA 72 and 89): 139 trades, PF 1.83.
+  Pink Piggie 30m ORR (long only; range 09:30-10:00; from 10:00 dip below low then buy back above; target +120, stop -60; entries to 11:00): 243 trades, +$4,288, PF 1.25, win 42.4%, avg $18 = about +0.15R.
+  Tokyo ORB 15m 1st Breakout (long only; Tokyo 09:00-09:15 range = 19:00-19:15 ET winter; buy break above high; target +90, stop -45; entries to 12:15 Tokyo): 375 trades, +$5,444, PF 1.34, win 48.3%, avg $15 = about +0.17R.
+  NY 30m ORB Double Greenie (long only; 09:30-10:00 range; only if previous regular session closed above its 09:30 open; target +120, stop -90; skip if >20% of range already run): 169 trades, +$6,009, PF 1.50, win 57.4%, avg $36 = about +0.20R.
+descriptive context (not a test): buy 09:30 open, sell 15:55, on our NAS100 5-minute file 2016-11 to 2025-09: mean +1.3 pts/day over 2016-2024 (t 0.46; negative in 2018, 2022, 2024), +13.8 pts/day in 2025 Jan-Sep (t 0.73). Vendor average trades are 7.5-18 pts, the same order of magnitude as plain long exposure in 2025.
+differences from what we ran: famORR used a 5-minute range and entries 09:35-15:45 (stop/target 0.219/0.438% of the level, about 60/120 pts at current prices); Pink Piggie uses a 30-minute range and entries 10:00-11:00 with fixed point stop and target. Sunrise (pre-market range), Tokyo (Asian session) and Double Greenie (previous-day filter) are new to us.
+missing: trade-by-trade log, split of backtest vs forward, number of variants the site tried before publishing these, how costs were estimated.
+verdict: Maybe. Long-only dip-buys in a rising index; consistent with drift plus selection. The plain ORB control on the same data is flat. Worth one pre-registered out-of-sample run on data before 2025 (our 2021-05 to 2024-12 OANDA file with spreads, and 2016-2024 file without spreads).
