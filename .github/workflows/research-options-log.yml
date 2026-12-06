@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "ami-options-log"
           git config user.email "agent@users.noreply.github.com"
-          git add research/options_log/spx_snapshots.csv research/options_log/spx_history_firstseen.csv
+          git add research/options_log/
           if ! git diff --cached --quiet; then
             git commit -m "options log: SPX dealer gamma snapshot"
             for i in 1 2 3 4 5; do git pull --rebase && git push && break || sleep $((RANDOM % 10 + 3)); done
