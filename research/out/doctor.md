@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-06 07:39 UTC)
+# Ami doctor (2026-12-06 08:01 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
