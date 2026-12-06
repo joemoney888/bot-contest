@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-06 10:59 UTC)
+# Ami doctor (2026-12-06 11:21 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,7 +6,7 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.019 | -0.045 | +0.121 | 1.0 |
+| momentum | +0.019 | -0.045 | +0.120 | 1.0 |
 | orb | +0.002 | -0.062 | +0.167 | 1.0 |
 | swing_retest | -0.024 | -0.086 | +0.005 | 0.3 |
 | ema_cross | -0.027 | -0.098 | +0.117 | 1.0 |
@@ -14,7 +14,7 @@
 | donchian | -0.035 | -0.074 | +0.030 | 0.3 |
 | tod | -0.052 | -0.091 | +0.055 | 0.3 |
 | va_reversion | -0.052 | -0.185 | -0.031 | 0.3 |
-| rsi_rev | -0.059 | -0.148 | +0.058 | 0.3 |
+| rsi_rev | -0.058 | -0.144 | +0.057 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
 
@@ -22,7 +22,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.894 | +0.896 | 32 | -0.188 | holdout not positive; holdout -0.188 R does not beat random timing (null 97.5th +0.354) |
+| momentum | +0.925 | +0.927 | 32 | -0.046 | holdout not positive; holdout -0.046 R does not beat random timing (null 97.5th +0.299) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
 | momentum | +0.849 | +0.852 | 32 | -0.362 | holdout not positive; holdout -0.362 R does not beat random timing (null 97.5th -0.094) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.258 R does not beat random timing (null 97.5th -0.286) |
@@ -37,7 +37,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |
 |---|---|---|---|---|---|---|---|---|
-| momentum | 120 | 72 | +0.606 | +0.543 | 45% | 55% | 18.8 | 13.7 |
+| momentum | 118 | 75 | +0.662 | +0.503 | 48% | 55% | 19.3 | 17.2 |
 | momentum | 118 | 69 | +0.696 | +0.577 | 52% | 50% | 15.7 | 15.7 |
 | momentum | 115 | 75 | +0.513 | +0.653 | 45% | 45% | 17.8 | 12.5 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
