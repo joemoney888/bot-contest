@@ -1,5 +1,5 @@
 {
- "made": "2026-12-06T00:56:15Z",
+ "made": "2026-12-06T01:18:11Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -16,7 +16,7 @@
    "n": 2,
    "gross": -0.0411,
    "net": -0.1594,
-   "gross_best": -0.0317
+   "gross_best": -0.0316
   },
   "va_continuation": {
    "n": 6,
@@ -32,32 +32,32 @@
   },
   "donchian": {
    "n": 12,
-   "gross": -0.0371,
-   "net": -0.0762,
+   "gross": -0.0369,
+   "net": -0.0761,
    "gross_best": 0.0346
   },
   "ema_cross": {
    "n": 12,
    "gross": -0.0274,
-   "net": -0.0987,
+   "net": -0.0986,
    "gross_best": 0.1181
   },
   "rsi_rev": {
    "n": 6,
-   "gross": -0.0619,
-   "net": -0.1503,
+   "gross": -0.0615,
+   "net": -0.1496,
    "gross_best": 0.0571
   },
   "momentum": {
    "n": 12,
-   "gross": 0.019,
+   "gross": 0.0191,
    "net": -0.0448,
    "gross_best": 0.1214
   },
   "tod": {
    "n": 12,
-   "gross": -0.0524,
-   "net": -0.0913,
+   "gross": -0.0514,
+   "net": -0.0909,
    "gross_best": 0.0552
   },
   "orb": {

@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-06 00:56 UTC)
+# Ami doctor (2026-12-06 01:18 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -13,8 +13,8 @@
 | va_continuation | -0.032 | -0.094 | +0.108 | 1.0 |
 | donchian | -0.037 | -0.076 | +0.035 | 0.3 |
 | va_reversion | -0.041 | -0.159 | -0.032 | 0.3 |
-| tod | -0.052 | -0.091 | +0.055 | 0.3 |
-| rsi_rev | -0.062 | -0.150 | +0.057 | 0.3 |
+| tod | -0.051 | -0.091 | +0.055 | 0.3 |
+| rsi_rev | -0.061 | -0.150 | +0.057 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
 
