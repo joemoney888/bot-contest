@@ -1,0 +1,35 @@
+{
+ "n_days": 357,
+ "first_day": "2025-07-07",
+ "last_day": "2026-12-03",
+ "share_negative": 0.5490196078431373,
+ "mean_y_neg": 0.6301638276099315,
+ "mean_y_pos": 0.6348326172402591,
+ "mean_y": 0.6322693601883146,
+ "c": 0.016504897719095864,
+ "nw_t": 0.2290352169194749,
+ "b_prior_vol": 0.5436536568499098,
+ "r2": 0.02941542033601241,
+ "c_first_half": -0.21898297225244903,
+ "c_second_half": 0.23030042384463,
+ "null_p975": 0.12233432039802315,
+ "null_mean": -0.001063719039267725,
+ "spearman_G_vs_y": 0.07385737547796724,
+ "mean_y_by_G_quartile": [
+  0.5440575537536502,
+  0.7476821834197487,
+  0.626823042087951,
+  0.610756380366313
+ ],
+ "rules": {
+  "a_t_ge_2.0": false,
+  "b_c_ge_10pct_of_mean_y": false,
+  "c_positive_in_both_halves": false,
+  "d_above_null_p975": false
+ },
+ "PASS": false,
+ "spec": "research/options/GEX_DAILY_STUDY_REGISTRATION.md",
+ "N_ledger": 941570,
+ "raw_rows_fetched": 378,
+ "caveat": "retrospective; the daily history is not verified point-in-time (look-ahead not excluded); association, not a trading rule"
+}
