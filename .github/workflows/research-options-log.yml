@@ -1,0 +1,37 @@
+name: research-options-log
+# Forward logger for SPX dealer gamma (Tradytics). Isolated from Ami's research loop; no orders; summary numbers only.
+# Three snapshots per weekday (UTC; these are 09:35, 12:00 and 15:55 New York in winter and one hour earlier in New York summer time) plus the after-close history check.
+# Appends two small CSV files under research/options_log/. Manual runs also work (Actions > research-options-log > Run workflow).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 14 * * 1-5"
+    - cron: "0 17 * * 1-5"
+    - cron: "55 20 * * 1-5"
+permissions:
+  contents: write
+concurrency:
+  group: research-options-log
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Log SPX dealer gamma (3 requests)
+        env:
+          TRADYTICS_API_KEY: ${{ secrets.TRADYTICS_API_KEY }}
+        run: python research/options_log.py
+      - name: Commit the two CSV files
+        run: |
+          git config user.name "ami-options-log"
+          git config user.email "agent@users.noreply.github.com"
+          git add research/options_log/spx_snapshots.csv research/options_log/spx_history_firstseen.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "options log: SPX dealer gamma snapshot"
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break || sleep $((RANDOM % 10 + 3)); done
+          fi
