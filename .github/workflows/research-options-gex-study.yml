@@ -1,0 +1,33 @@
+name: research-options-gex-study
+# One-off SPX dealer-gamma association study (research/options/GEX_DAILY_STUDY_REGISTRATION.md). Run ONCE: fetches the Tradytics history into memory, writes only
+# summary results to research/out/options_gex_study.json and .md. The script refuses to run again if the .json exists. No orders; not connected to Ami's research loop.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: research-options-gex-study
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pytest
+      - run: python -m pytest -q research/tests/test_options_gex_study.py
+      - name: Run the study (1 to 2 requests)
+        env:
+          TRADYTICS_API_KEY: ${{ secrets.TRADYTICS_API_KEY }}
+        run: python research/options_gex_study.py
+      - run: |
+          git config user.name "ami-options-study"
+          git config user.email "agent@users.noreply.github.com"
+          git add research/out/options_gex_study.json research/out/options_gex_study.md
+          if ! git diff --cached --quiet; then
+            git commit -m "options GEX study result (run once)"
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break || sleep $((RANDOM % 10 + 3)); done
+          fi
