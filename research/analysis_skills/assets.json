@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "note": "Canonical Ami asset profiles. Broker symbol candidates are discovery hints only; unresolved mappings are reported, never guessed.",
+  "assets": [
+    {"id":"EUR_USD","display_name":"EUR/USD","asset_class":"fx","base":"EUR","quote":"USD","broker_symbol_candidates":["EURUSD","EUR/USD","EUR_USD"]},
+    {"id":"GBP_USD","display_name":"GBP/USD","asset_class":"fx","base":"GBP","quote":"USD","broker_symbol_candidates":["GBPUSD","GBP/USD","GBP_USD"]},
+    {"id":"GBP_JPY","display_name":"GBP/JPY","asset_class":"fx","base":"GBP","quote":"JPY","broker_symbol_candidates":["GBPJPY","GBP/JPY","GBP_JPY"]},
+    {"id":"XAU_USD","display_name":"XAU/USD (Gold)","asset_class":"metal","base":"XAU","quote":"USD","broker_symbol_candidates":["XAUUSD","XAU/USD","XAU_USD","GOLD"]},
+    {"id":"NAS100","display_name":"NAS100","asset_class":"index","quote":"USD","broker_symbol_candidates":["NAS100","USNDAQ100","#USNDAQ100","USTEC","NASUSD"]},
+    {"id":"SPX","display_name":"SPX (US 500)","asset_class":"index","quote":"USD","broker_symbol_candidates":["SPX","SPX500","US500","#US500","USA500"]},
+    {"id":"WTI","display_name":"WTI Crude Oil","asset_class":"energy","base":"WTI","quote":"USD","broker_symbol_candidates":["WTI","USOIL","XTIUSD","#WTI","WTIUSD"]}
+  ]
+}
