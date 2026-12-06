@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "note": "Operational settings for the read-only analysis skills. NONE of these values has been validated as predictive or optimised. They exist so they can be seen and changed deliberately, not buried in code.",
+  "trend": {
+    "fast_ema": 20,
+    "slow_ema": 50,
+    "min_bars": 150,
+    "min_bars_note": "3 x slow EMA, so the seed bar carries under 0.3% weight in EMA50."
+  },
+  "atr_percentile": {
+    "atr_period": 14,
+    "warmup_values_discarded": 42,
+    "min_observations": 200,
+    "note": "Percentile uses only ATR% values up to the as-of bar. It is not adjusted for time-of-day volatility seasonality."
+  },
+  "calendar": {
+    "basis": "empirical_history_not_broker_verified",
+    "schedule_weeks": {"M15": 8, "H1": 8, "D1": 52},
+    "min_schedule_weeks": {"M15": 6, "H1": 6, "D1": 26},
+    "core_slot_frequency": 0.8,
+    "grace_missing_bars": {"M15": 2, "H1": 1, "D1": 1},
+    "gap_window_days": {"M15": 28, "H1": 28, "D1": 365},
+    "note": "No broker-verified trading calendar is stored in the repository. Expected bars are inferred from each instrument's own recent history (weekly slots seen in at least core_slot_frequency of recent weeks). Holidays and daylight-saving shifts can still look like gaps."
+  },
+  "correlation": {
+    "min_observations": 20,
+    "reliable_observations": 100,
+    "rolling_window": 60,
+    "acf_lags": 10,
+    "confidence": 0.95,
+    "ci_note": "Fisher z interval using effective sample size from a Bartlett-type autocorrelation adjustment. It does not model volatility clustering and is likely still too narrow."
+  },
+  "sentiment": {
+    "validated": false,
+    "bullish_above": 15,
+    "bearish_below": -15,
+    "score_min": -100,
+    "score_max": 100,
+    "note": "UNVALIDATED placeholder thresholds and score scale. No sentiment provider is connected or verified. Sentiment stays dormant."
+  }
+}

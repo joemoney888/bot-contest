@@ -1,55 +1,64 @@
-# Ami analysis skills — seven instruments
+# Ami analysis skills - seven instruments
 
-This package is an isolated, read-only research extension. It does not place orders,
-modify strategy templates, run backtests, register experiments, or connect to the
-existing research-loop workflow.
+An isolated, read-only research extension. It does not place orders, change strategy templates,
+run backtests, rank candidates, register experiments or touch the research loop. It is not
+scheduled and no workflow calls it. Nothing it reports has been shown to predict anything.
+
+## Status of this version (report_version 2)
+
+This branch applies the corrections from the independent review. It is **not merged** and **not
+integrated**. Stage 1 (a separate dated record) is designed but not switched on.
 
 ## Instruments
 
-See assets.json for EUR/USD, GBP/USD, GBP/JPY, XAU/USD (Gold), NAS100,
-SPX (US 500) and WTI Crude Oil. Broker-symbol candidates are discovery hints,
-not verified FxPro symbols. The CLI only uses a candidate when it finds an exact
-normalised match in research/data/symbols.json. Ambiguous or missing matches are
-reported rather than guessed.
+See assets.json: EUR/USD, GBP/USD, GBP/JPY, XAU/USD, NAS100, SPX (US 500), WTI. Broker-symbol
+candidates are hints; the CLI only uses an exact normalised match in research/data/symbols.json and
+reports missing or ambiguous matches instead of guessing.
 
-## Four skills
+## Skills
 
-- analyze_asset(instrument, bars, timeframe): full-history EMA and Wilder RSI/ATR, plus return summary.
-- analyze_timeframes(instrument, timeframe_bars): compares timeframe assessments.
-- analyze_sentiment(instrument, provider_data): normalises an explicit external sentiment payload.
-- analyze_correlations(instrument_bars): Pearson and Spearman correlation of returns aligned by identical start and end timestamps.
+- `analyze_asset(instrument, bars, timeframe, now_ms=None, as_of_ms=None)`: EMA20/EMA50, Wilder RSI/ATR, ATR% and
+  its percentile against the instrument's own earlier ATR% (only values up to the as-of bar), returns.
+  Needs at least 150 completed bars (so the EMA seed carries under 0.3% weight).
+- `analyze_timeframes(instrument, timeframe_bars, now_ms=None, required=None)`: builds ONE common as-of
+  (the earliest last-bar CLOSE among required timeframes), cuts every timeframe back to it, and **refuses** a
+  combined verdict if any required timeframe is stale, unknown or unavailable.
+  Only bullish versus bearish counts as `conflicted`; `partially_mixed` and `aligned_mixed` are separate.
+  Every timeframe carries its real horizon (20/50 bars is 5/12.5 hours on M15 but about 4/10 trading weeks on D1).
+- `analyze_sentiment(instrument, provider_data=None)`: dormant normaliser. No provider is connected. Thresholds are in
+  `config.json` and are marked unvalidated.
+- `analyze_correlations(instrument_bars, now_ms=None)`: Pearson (with Fisher interval) and Spearman on returns
+  aligned by identical start and end timestamps. Reports observations, effective sample size, reliability,
+  multiple-comparison context and an **exploratory** rolling-60 value. Stale instruments are excluded.
 
-Functions return JSON-serialisable dictionaries. They accept Ami's six-column bar rows
-(timestamp_ms, open, high, low, close, volume) or dictionaries with equivalent fields.
+## Data quality and freshness (every timeframe)
 
-## Read-only local diagnostic
+Bar open and close times (close = open + period), age, expected newest bar, missing expected bars, gap runs
+in a recent window, duplicate/out-of-order/invalid rows (counted by reason), incomplete bars excluded, and an
+explicit `fresh` / `stale` / `unknown` / `unavailable` status.
 
-This repository is a separate package, so it does not contain Ami's private research data.
-The CLI expects this package to be copied into Ami's existing `research/analysis_skills/`
-directory, alongside Ami's existing `research/data/` tree. Once installed there, run from
-the Ami repository root:
+**Calendar limit (important):** the repository contains no broker-verified trading calendar. Expected bars are
+inferred from each instrument's own last 8 weeks (D1: 52 weeks) of bars: weekly slots seen in at least 80% of
+those weeks. Every freshness result states `calendar_verified: false`. Holidays and daylight-saving shifts can
+still show up as gaps. When there is too little history to infer a schedule the result is `unknown`.
 
-    cd research
+## Read-only diagnostic
+
+From the `research` directory (reads existing data, writes nothing):
+
     python -m analysis_skills --periods H1,D1,M15
+    python -m analysis_skills --snapshot-utc 2026-12-06T20:50:00Z --format text
 
-This reads Ami's existing `data/symbols.json` and `data/bars/*.csv.gz` files and prints
-a JSON report. Running the CLI in this standalone package repository without Ami's data
-will correctly return `missing_symbols_file`.
-It does not call a broker, fetch data, write files, or invoke the trading/research loop.
-Missing symbols, periods and insufficient history are explicitly reported.
+`--write-report DIR` writes one new dated JSON file (never overwrites) and is for deliberate manual use only.
 
-## ForexGPT
-
-There is no ForexGPT API call in this first version. Its MCP tools, OAuth access,
-account entitlement, parameter schemas and costs must be verified in Ami's unattended
-runtime before adding a provider adapter. get_live_heatmap may support sentiment input.
-No unverified REST route or undocumented tool name is assumed.
-
-## Validation
-
-From the research directory:
+## Tests
 
     python -m unittest analysis_skills.test_analysis_skills -v
 
-These tests validate calculations and missing-data handling only. They are not
-strategy tests and do not establish a trading edge.
+Tests check calculations, data-quality, calendar, as-of, refusal, conflict and correlation logic on synthetic
+data. They do not establish any trading edge.
+
+## ForexGPT / Tradytics
+
+Not connected. Entitlement, parameter schemas, history, timestamps, look-ahead behaviour and cost must be
+verified before any provider adapter is considered.
