@@ -3,12 +3,18 @@ name: research-options-probe
 # No schedule, no commits, no trading, not connected to Ami's research loop. Uses only the repository secret TRADYTICS_API_KEY.
 on:
   workflow_dispatch:
+    inputs:
+      probe_set:
+        description: "all = first full probe; retry = only the requests that were rate-limited or truncated"
+        default: retry
+        type: choice
+        options: [retry, all]
 permissions:
   contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,4 +23,5 @@ jobs:
       - name: Options probe (about 8 Tradytics requests, 1 OnclickMedia request)
         env:
           TRADYTICS_API_KEY: ${{ secrets.TRADYTICS_API_KEY }}
+          PROBE_SET: ${{ inputs.probe_set }}
         run: python research/options_probe.py

@@ -24,7 +24,7 @@ def fetch(url, params=None, send_key=False):
     full = url + ("?" + urllib.parse.urlencode(q) if q else "")
     try:
         req = urllib.request.Request(full, headers={"User-Agent": "ami-options-probe/1", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=40) as r:
+        with urllib.request.urlopen(req, timeout=60) as r:
             body = r.read(MAX_BYTES + 1)
             return r.status, r.headers.get("Content-Type", ""), len(body), body[:MAX_BYTES], None
     except urllib.error.HTTPError as e:
@@ -114,7 +114,7 @@ def summarise(label, provider, endpoint, status, ctype, size, body, err, exposur
         top = inner if isinstance(inner, dict) else (d if isinstance(d, dict) else {})
         for k in ("symbol", "time", "date", "spot", "spot_at", "greek", "unit", "model", "total"):
             v = top.get(k, "<absent>")
-            say("  %-8s %s" % (k, json.dumps(v)[:80] if not isinstance(v, (dict, list)) else type(v).__name__))
+            say("  %-8s %s" % (k, json.dumps(v)[:(700 if k == "model" else 80)] if not isinstance(v, (dict, list)) else type(v).__name__))
         lv = top.get("levels")
         say("  levels   %s" % (sorted(lv.keys())[:12] if isinstance(lv, dict) else ("<absent>" if lv is None else type(lv).__name__)))
         rr = top.get("rows")
@@ -127,6 +127,9 @@ def summarise(label, provider, endpoint, status, ctype, size, body, err, exposur
 
 def tradytics(label, path, params, **kw):
     st, ct, sz, body, err = fetch(TRADYTICS + path, params, send_key=True)
+    if st == 429:                                                   # account limit is 5 calls a minute: wait once and retry
+        time.sleep(35)
+        st, ct, sz, body, err = fetch(TRADYTICS + path, params, send_key=True)
     return summarise(label, "Tradytics", path + "  params=" + json.dumps(params), st, ct, sz, body, err, **kw), st
 
 
@@ -144,16 +147,21 @@ def main():
         t.append(("T5 SPX model snapshot at 2026-11-13T19:30:30Z", "/options/exposure", {"symbol": "SPX", "greek": "gamma", "at": "2026-11-13T19:30:30Z", "limit": 5}, dict(exposure=True)))
         t.append(("T6 SPY chain on 2026-11-13", "/options/chain", {"symbol": "SPY", "date": "2026-11-13", "max_dte": 7, "min_otm_pct": -1, "max_otm_pct": 1, "limit": 5}, {}))
         t.append(("T7 SPY open interest on 2026-11-13", "/options/open-interest", {"symbol": "SPY", "date": "2026-11-13", "by": "expiry", "limit": 10}, {}))
+        if os.environ.get("PROBE_SET") == "retry":                   # only the requests that were rate-limited or truncated last time
+            t = [x for x in t if x[0].startswith(("T3", "T5", "T6", "T7"))]
         calls = 0
         for label, path, params, kw in t:
-            d, st = tradytics(label, path, params, **kw); calls += 1; time.sleep(1.5)
+            d, st = tradytics(label, path, params, **kw); calls += 1; time.sleep(14)
             empty = d is None or not (records_of(d) or (isinstance(d.get("data"), dict) and d["data"].get("rows")))
             if label.startswith(("T3", "T4")) and empty:                 # one extra diagnostic only if the 0DTE request returned nothing
                 p2 = dict(params); p2["dte"] = 7
-                tradytics(label + " (fallback dte=7)", path, p2, **kw); calls += 1; time.sleep(1.5)
+                tradytics(label + " (fallback dte=7)", path, p2, **kw); calls += 1; time.sleep(14)
         say("Tradytics requests made: %d" % calls); say()
     st, ct, sz, body, err = fetch("https://api.onclickmedia.com/options/", {"ticker": "TSLA", "date": "2025-01-13", "expiration": "2025-01-17", "type": "call", "strike": 300, "data": "all", "output": "json-v1"})
     summarise("O1 OnclickMedia historical TSLA call sample (2025-01-13)", "OnclickMedia", "/options/ (documented sample)", st, ct, sz, body, err)
+    if os.environ.get("PROBE_SET") == "retry":                       # one recent-date request, to learn what date range the free access allows
+        st, ct, sz, body, err = fetch("https://api.onclickmedia.com/options/", {"ticker": "SPY", "date": "2026-12-01", "expiration": "2026-12-04", "type": "call", "strike": 730, "data": "all", "output": "json-v1"})
+        summarise("O2 OnclickMedia recent SPY call sample (2026-12-01)", "OnclickMedia", "/options/ (recent date)", st, ct, sz, body, err)
     say("Not tested here: ZIP/bulk downloads, other OnclickMedia endpoints, any independent GEX calculation.")
     sp = os.environ.get("GITHUB_STEP_SUMMARY")
     if sp:
