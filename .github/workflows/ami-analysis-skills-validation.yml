@@ -1,0 +1,35 @@
+name: ami-analysis-skills-validation
+on:
+  push:
+    branches:
+      - ami/readonly-analysis-validation
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        working-directory: research
+        run: python -m unittest analysis_skills.test_analysis_skills -v
+      - name: Read-only analysis against existing Ami data
+        working-directory: research
+        run: |
+          python -m analysis_skills --periods H1,D1,M15 > /tmp/ami-analysis-report.json
+          python - <<'PY'
+          import json
+          p=json.load(open("/tmp/ami-analysis-report.json"))
+          print("overall_status:", p.get("status"))
+          for key, item in p.get("assets", {}).items():
+              asset=item.get("asset", {})
+              print(key, item.get("broker_symbol"), item.get("status"),
+                    "bars=", asset.get("observations"),
+                    "timeframes=", item.get("timeframes", {}).get("available_timeframes"))
+          corr=p.get("correlations") or {}
+          print("correlation_pairs:", len(corr.get("pairs", [])))
+          PY
