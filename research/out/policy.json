@@ -1,5 +1,5 @@
 {
- "made": "2026-12-06T18:48:13Z",
+ "made": "2026-12-06T19:10:25Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -20,32 +20,32 @@
   },
   "va_continuation": {
    "n": 6,
-   "gross": -0.0319,
+   "gross": -0.032,
    "net": -0.0883,
-   "gross_best": 0.1037
+   "gross_best": 0.1018
   },
   "swing_retest": {
    "n": 12,
    "gross": -0.0245,
-   "net": -0.0857,
+   "net": -0.0855,
    "gross_best": 0.0018
   },
   "donchian": {
    "n": 12,
    "gross": -0.0336,
-   "net": -0.0725,
+   "net": -0.0726,
    "gross_best": 0.0239
   },
   "ema_cross": {
    "n": 12,
-   "gross": -0.028,
-   "net": -0.0987,
+   "gross": -0.0282,
+   "net": -0.0988,
    "gross_best": 0.1115
   },
   "rsi_rev": {
    "n": 6,
    "gross": -0.0514,
-   "net": -0.1372,
+   "net": -0.1371,
    "gross_best": 0.0547
   },
   "momentum": {
@@ -56,15 +56,15 @@
   },
   "tod": {
    "n": 12,
-   "gross": -0.0517,
-   "net": -0.0918,
+   "gross": -0.0515,
+   "net": -0.0916,
    "gross_best": 0.054
   },
   "orb": {
    "n": 12,
-   "gross": 0.0016,
+   "gross": 0.0011,
    "net": -0.0626,
-   "gross_best": 0.1621
+   "gross_best": 0.1592
   }
  },
  "verdict": "TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)"

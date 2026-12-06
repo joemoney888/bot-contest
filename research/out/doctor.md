@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-06 18:48 UTC)
+# Ami doctor (2026-12-06 19:10 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -7,13 +7,13 @@
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
 | momentum | +0.018 | -0.047 | +0.116 | 1.0 |
-| orb | +0.002 | -0.063 | +0.162 | 1.0 |
+| orb | +0.001 | -0.063 | +0.159 | 1.0 |
 | swing_retest | -0.025 | -0.086 | +0.002 | 0.3 |
 | ema_cross | -0.028 | -0.099 | +0.112 | 1.0 |
-| va_continuation | -0.032 | -0.088 | +0.104 | 1.0 |
-| donchian | -0.034 | -0.072 | +0.024 | 0.3 |
+| va_continuation | -0.032 | -0.088 | +0.102 | 1.0 |
+| donchian | -0.034 | -0.073 | +0.024 | 0.3 |
 | rsi_rev | -0.051 | -0.137 | +0.055 | 0.3 |
-| tod | -0.052 | -0.092 | +0.054 | 0.3 |
+| tod | -0.051 | -0.092 | +0.054 | 0.3 |
 | va_reversion | -0.052 | -0.185 | -0.031 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
