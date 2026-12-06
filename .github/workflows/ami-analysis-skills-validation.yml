@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - ami/readonly-analysis-validation
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
