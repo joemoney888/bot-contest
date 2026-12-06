@@ -54,23 +54,34 @@ def _ema(values, period):
 
 
 def _rsi(closes, period=14):
+    """Wilder RSI, seeded with the first period's simple average."""
     if len(closes) < period + 1:
         return None
-    changes = [b - a for a, b in zip(closes[-period-1:-1], closes[-period:])]
-    gain = sum(max(x, 0.0) for x in changes) / period
-    loss = sum(max(-x, 0.0) for x in changes) / period
-    if loss == 0:
-        return 100.0 if gain > 0 else 50.0
-    return 100.0 - 100.0 / (1.0 + gain / loss)
+    changes = [b - a for a, b in zip(closes[:-1], closes[1:])]
+    gains = [max(x, 0.0) for x in changes]
+    losses = [max(-x, 0.0) for x in changes]
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+    for gain, loss in zip(gains[period:], losses[period:]):
+        avg_gain = ((period - 1) * avg_gain + gain) / period
+        avg_loss = ((period - 1) * avg_loss + loss) / period
+    if avg_loss == 0:
+        return 100.0 if avg_gain > 0 else 50.0
+    return 100.0 - 100.0 / (1.0 + avg_gain / avg_loss)
 
 
 def _atr(rows, period=14):
+    """Wilder ATR, seeded with the first period's simple average true range."""
     if len(rows) < period + 1:
         return None
-    tr = []
-    for prev, cur in zip(rows[-period-1:-1], rows[-period:]):
-        tr.append(max(cur[2] - cur[3], abs(cur[2] - prev[4]), abs(cur[3] - prev[4])))
-    return sum(tr) / len(tr)
+    true_ranges = [
+        max(cur[2] - cur[3], abs(cur[2] - prev[4]), abs(cur[3] - prev[4]))
+        for prev, cur in zip(rows[:-1], rows[1:])
+    ]
+    value = sum(true_ranges[:period]) / period
+    for tr in true_ranges[period:]:
+        value = ((period - 1) * value + tr) / period
+    return value
 
 
 def analyze_asset(instrument, bars, timeframe="H1", source="Ami local history"):
@@ -85,7 +96,7 @@ def analyze_asset(instrument, bars, timeframe="H1", source="Ami local history"):
         return out
     closes = [r[4] for r in rows]
     last = closes[-1]
-    ema20, ema50 = _ema(closes[-20:], 20), _ema(closes[-50:], 50)
+    ema20, ema50 = _ema(closes, 20), _ema(closes, 50)
     atr14, rsi14 = _atr(rows, 14), _rsi(closes, 14)
     ret20 = last / closes[-21] - 1.0 if closes[-21] else None
     ret60 = last / closes[-61] - 1.0 if len(closes) >= 61 and closes[-61] else None
@@ -193,13 +204,17 @@ def analyze_correlations(instrument_bars, lookback=60, min_observations=20):
     series = {}
     for name in names:
         rows = _bars(instrument_bars[name])
-        series[name] = {rows[i][0]:rows[i][4]/rows[i-1][4]-1.0
-                        for i in range(1,len(rows)) if rows[i-1][4] > 0}
+        # Key returns by both endpoints: equal end timestamps alone can hide
+        # different-duration returns when one instrument has missing bars.
+        series[name] = {
+            (rows[i-1][0], rows[i][0]): rows[i][4] / rows[i-1][4] - 1.0
+            for i in range(1, len(rows)) if rows[i-1][4] > 0
+        }
     pairs = []
     for i, left in enumerate(names):
         for right in names[i+1:]:
-            times = sorted(set(series[left]) & set(series[right]))
-            x, y = [series[left][t] for t in times], [series[right][t] for t in times]
+            intervals = sorted(set(series[left]) & set(series[right]))
+            x, y = [series[left][t] for t in intervals], [series[right][t] for t in intervals]
             if len(x) < min_observations:
                 pairs.append({"left":left,"right":right,"observations":len(x),"status":"insufficient_data",
                     "pearson":None,"spearman":None,"rolling_pearson":None})
@@ -209,7 +224,7 @@ def analyze_correlations(instrument_bars, lookback=60, min_observations=20):
                 "pearson":_pearson(x,y),"spearman":_pearson(_rank(x),_rank(y)),
                 "rolling_lookback":n,"rolling_pearson":_pearson(x[-n:],y[-n:]) if n >= min_observations else None})
     return {"skill":"analyze_correlations","status":"completed" if pairs else "insufficient_data",
-        "method":"Pearson and Spearman correlation of exact-timestamp aligned close-to-close returns",
+        "method":"Pearson and Spearman correlation of close-to-close returns with identical start and end timestamps",
         "pairs":pairs,"limitations":["Correlation is not causation.",
-        "Mismatched timestamps are excluded; no forward filling is used.",
+        "Returns with different start or end timestamps are excluded; no forward filling is used.",
         "Rolling correlation uses recent aligned observations, not a fixed calendar duration."]}
