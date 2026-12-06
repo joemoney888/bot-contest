@@ -1,0 +1,46 @@
+name: Ami analysis skills - manual read-only validation
+on:
+  workflow_dispatch:
+    inputs:
+      periods:
+        description: "Existing Ami bar periods to inspect"
+        required: true
+        default: "H1,D1,M15"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        working-directory: research
+        run: python -m unittest analysis_skills.test_analysis_skills -v
+      - name: Run read-only diagnostic against existing Ami data
+        working-directory: research
+        env:
+          PERIODS: ${{ inputs.periods }}
+        run: |
+          python -m analysis_skills --periods "$PERIODS" > /tmp/ami-analysis-report.json
+          python - <<'PY'
+          import json
+          report = json.load(open("/tmp/ami-analysis-report.json", encoding="utf-8"))
+          print("overall:", report.get("status"))
+          for asset, item in report.get("assets", {}).items():
+              analysis = item.get("asset", {})
+              frames = item.get("timeframes", {})
+              print(asset, "|", item.get("broker_symbol"), "|", item.get("status"),
+                    "| bars:", analysis.get("observations"),
+                    "| usable timeframes:", frames.get("available_timeframes"))
+          correlations = report.get("correlations") or {}
+          print("correlation pairs:", len(correlations.get("pairs", [])))
+          assert report.get("status") == "completed", "One or more assets could not be analysed"
+          assert len(report.get("assets", {})) == 7, "Expected all seven configured assets"
+          assert all(item.get("status") == "analysed" for item in report["assets"].values()), "Asset mapping or history incomplete"
+          assert all(item.get("timeframes", {}).get("available_timeframes") == 3 for item in report["assets"].values()), "Expected usable H1, D1 and M15 analysis"
+          assert len(correlations.get("pairs", [])) == 21, "Expected all 21 pairwise correlation combinations"
+          PY
