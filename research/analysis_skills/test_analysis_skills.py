@@ -50,6 +50,23 @@ class AnalysisSkillsTests(unittest.TestCase):
         self.assertEqual(pair["status"],"completed")
         self.assertAlmostEqual(pair["pearson"],1.0,places=8)
 
+
+    def test_wilder_rsi_and_atr_baselines(self):
+        rising = analyze_asset("TEST", make_bars(fn=lambda i:100+i), "H1")
+        falling = analyze_asset("TEST", make_bars(fn=lambda i:200-i), "H1")
+        flat = analyze_asset("TEST", make_bars(fn=lambda i:100), "H1")
+        self.assertAlmostEqual(rising["metrics"]["rsi14"], 100.0)
+        self.assertAlmostEqual(falling["metrics"]["rsi14"], 0.0)
+        self.assertAlmostEqual(flat["metrics"]["rsi14"], 50.0)
+        self.assertAlmostEqual(flat["metrics"]["atr14"], 0.4, places=6)
+
+    def test_correlation_requires_identical_return_intervals(self):
+        a = make_bars(count=100)
+        b = [row for i, row in enumerate(make_bars(count=100)) if i != 50]
+        pair = analyze_correlations({"A":a,"B":b},min_observations=20)["pairs"][0]
+        self.assertEqual(pair["status"], "completed")
+        self.assertEqual(pair["observations"], 97)
+
     def test_insufficient_overlap(self):
         a, b = make_bars(start=0), make_bars(start=1000000000)
         pair = analyze_correlations({"A":a,"B":b},min_observations=20)["pairs"][0]
