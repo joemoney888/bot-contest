@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-07 03:00 UTC)
+# Ami doctor (2026-12-07 03:23 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -9,10 +9,10 @@
 | momentum | +0.017 | -0.047 | +0.116 | 1.0 |
 | orb | +0.002 | -0.062 | +0.160 | 1.0 |
 | swing_retest | -0.025 | -0.086 | +0.003 | 0.3 |
-| ema_cross | -0.029 | -0.101 | +0.109 | 1.0 |
-| donchian | -0.034 | -0.073 | +0.023 | 0.3 |
+| ema_cross | -0.030 | -0.101 | +0.109 | 1.0 |
+| donchian | -0.034 | -0.073 | +0.025 | 0.3 |
 | va_continuation | -0.035 | -0.092 | +0.093 | 1.0 |
-| rsi_rev | -0.051 | -0.136 | +0.055 | 0.3 |
+| rsi_rev | -0.051 | -0.136 | +0.054 | 0.3 |
 | tod | -0.051 | -0.091 | +0.054 | 0.3 |
 | va_reversion | -0.052 | -0.187 | -0.032 | 0.3 |
 
@@ -24,9 +24,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 |---|---|---|---|---|---|
 | momentum | +0.936 | +0.931 | 32 | -0.032 | holdout not positive; holdout -0.032 R does not beat random timing (null 97.5th +0.316) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.362 R does not beat random timing (null 97.5th -0.085) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.224) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.224) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.362 R does not beat random timing (null 97.5th -0.079) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.221) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.221) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | va_continuation | +0.485 | +0.607 | 14 | +0.119 | holdout too small (n=14) |
 | va_continuation | +0.485 | +0.607 | 13 | +0.218 | holdout too small (n=13) |
