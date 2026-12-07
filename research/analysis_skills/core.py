@@ -210,7 +210,10 @@ def atr_percentile(rows, cfg=None):
     return out
 
 
-# ----------------------------------------------------------------- trading calendar (empirical)
+# ----------------------------------------------------------------- trading calendar (empirical, NOT broker-verified)
+CLOSE_BASIS = "nominal_open_plus_period"      # a bar's close is assumed to be open + period; no broker session close is verified
+
+
 def _slot(open_ms, tf):
     """Weekly slot of a bar. Intraday: (weekday, minute of day) of the open in UTC.
     D1: weekday of the trading date, taken as the date 12 hours after the open
@@ -222,8 +225,10 @@ def _slot(open_ms, tf):
 
 
 def infer_schedule(rows, tf, cfg=None):
-    """Infer which weekly slots an instrument normally trades from its OWN recent history.
-    Returns None when there is too little history. This is NOT a broker-verified calendar."""
+    """Infer weekly trading slots from the instrument's OWN recent history. Returns None when there is too little history.
+    Slots seen in >= core_slot_frequency of recent weeks are `core`. Slots seen in some weeks but fewer are `uncertain`
+    (typical causes: a daylight-saving shift moved the session by an hour, or a holiday). Uncertain slots are never
+    treated as definitely open or definitely closed. This is NOT a broker-verified calendar."""
     cfg = cfg or load_config()
     cal = cfg["calendar"]
     if not rows:
@@ -237,55 +242,76 @@ def infer_schedule(rows, tf, cfg=None):
         bucket = (last - r[0]) // WEEK_MS
         if bucket < weeks_used:
             buckets.setdefault(_slot(r[0], tf), set()).add(bucket)
-    core = {s for s, b in buckets.items() if len(b) / weeks_used >= cal["core_slot_frequency"]}
-    return {"tf": tf, "weeks_used": int(weeks_used), "core": core, "basis": cal["basis"]}
+    core, uncertain = set(), set()
+    for slot, seen in buckets.items():
+        freq = len(seen) / weeks_used
+        if freq >= cal["core_slot_frequency"]:
+            core.add(slot)
+        elif freq >= cal["uncertain_slot_min_frequency"]:
+            uncertain.add(slot)
+    return {"tf": tf, "weeks_used": int(weeks_used), "core": core, "uncertain": uncertain,
+            "calendar_status": "inferred_with_uncertain_slots" if uncertain else "inferred_stable",
+            "basis": cal["basis"]}
 
 
-def expected_latest_open(schedule, tf, now_ms, last_open):
-    """Open time of the newest bar that should have closed by now_ms, per the inferred schedule."""
-    if schedule is None:
+def _latest_open(slots, tf, now_ms, anchor_open):
+    """Open time of the newest bar, in `slots`, whose nominal close is at or before now_ms."""
+    if not slots:
         return None
     if tf == "D1":
-        tod = last_open % DAY_MS
-        t = ((now_ms - DAY_MS - tod) // DAY_MS) * DAY_MS + tod
         step = DAY_MS
+        tod = anchor_open % DAY_MS
+        t = ((now_ms - DAY_MS - tod) // DAY_MS) * DAY_MS + tod
     else:
         step = PERIOD_MS[tf]
         t = ((now_ms - step) // step) * step
     for _ in range(int(21 * DAY_MS / step) + 1):
-        if _slot(t, tf) in schedule["core"]:
+        if _slot(t, tf) in slots:
             return t
         t -= step
     return None
 
 
-def _count_missing(schedule, tf, last_open, expected_open):
+def expected_latest_open(schedule, tf, now_ms, last_open):
+    """Newest bar that, per the inferred CORE schedule, should have closed by now_ms."""
+    return _latest_open(schedule["core"], tf, now_ms, last_open) if schedule else None
+
+
+def _count_slots(slots, tf, last_open, upto_open):
     step = DAY_MS if tf == "D1" else PERIOD_MS[tf]
-    count, t = 0, expected_open
+    count, t = 0, upto_open
     while t > last_open and count < 100000:
-        if _slot(t, tf) in schedule["core"]:
+        if _slot(t, tf) in slots:
             count += 1
         t -= step
     return count
 
 
 def assess_freshness(rows, tf, now_ms, cfg=None, schedule="infer"):
-    """Explicit fresh / stale / unknown / unavailable verdict. `rows` must be cleaned bars.
-    Only bars already closed at now_ms are considered."""
+    """Explicit fresh / stale / unknown / unavailable verdict on cleaned bars (completed bars only).
+      stale   : more than `grace` bars that the CORE schedule says should exist are missing.
+      unknown : the calendar cannot settle it (uncertain slots, too little history, or a D1 bar close
+                that is within the unverified-boundary window); never reported as fresh.
+      fresh   : nothing beyond grace is missing even counting uncertain slots.
+    All closes are NOMINAL (open + period); no broker session close is verified."""
     cfg = cfg or load_config()
+    cal = cfg["calendar"]
     period = PERIOD_MS[tf]
     closed, excluded = completed_only(rows, tf, now_ms=now_ms)
     out = {"status": "unavailable", "reason": None, "timeframe": tf, "snapshot_utc": _iso(now_ms),
-           "last_bar_open_utc": None, "last_bar_close_utc": None, "age_hours": None,
-           "expected_latest_bar_open_utc": None, "expected_latest_bar_close_utc": None,
-           "missing_expected_bars": None, "grace_missing_bars": cfg["calendar"]["grace_missing_bars"][tf],
-           "incomplete_bars_excluded": excluded, "calendar_basis": cfg["calendar"]["basis"],
-           "calendar_verified": False, "schedule_weeks_used": None}
+           "last_bar_open_utc": None, "last_bar_nominal_close_utc": None, "age_hours": None,
+           "close_basis": CLOSE_BASIS, "broker_session_close_verified": False,
+           "expected_latest_bar_open_utc": None, "expected_latest_bar_nominal_close_utc": None,
+           "expected_latest_possible_bar_open_utc": None,
+           "missing_expected_bars": None, "missing_possible_bars": None,
+           "grace_missing_bars": cal["grace_missing_bars"][tf],
+           "incomplete_bars_excluded": excluded, "calendar_basis": cal["basis"], "calendar_verified": False,
+           "calendar_status": None, "uncertain_slot_count": None, "schedule_weeks_used": None}
     if not closed:
         out["reason"] = "no completed bars" if now_ms is not None else "no bars"
         return out
     last_open = closed[-1][0]
-    out["last_bar_open_utc"], out["last_bar_close_utc"] = _iso(last_open), _iso(last_open + period)
+    out["last_bar_open_utc"], out["last_bar_nominal_close_utc"] = _iso(last_open), _iso(last_open + period)
     if now_ms is None:
         out.update(status="unknown", reason="no snapshot time supplied; freshness cannot be judged")
         return out
@@ -295,27 +321,44 @@ def assess_freshness(rows, tf, now_ms, cfg=None, schedule="infer"):
     if schedule is None:
         out.update(status="unknown", reason="not enough history to infer the instrument's trading schedule")
         return out
-    out["schedule_weeks_used"] = schedule["weeks_used"]
-    expected = expected_latest_open(schedule, tf, now_ms, last_open)
-    if expected is None:
-        out.update(status="unknown", reason="no scheduled slot found in the last 21 days")
+    out.update(schedule_weeks_used=schedule["weeks_used"], calendar_status=schedule["calendar_status"],
+               uncertain_slot_count=len(schedule["uncertain"]))
+    possible = schedule["core"] | schedule["uncertain"]
+    exp_core = _latest_open(schedule["core"], tf, now_ms, last_open)
+    exp_poss = _latest_open(possible, tf, now_ms, last_open)
+    if exp_core is None:
+        out.update(status="unknown", reason="no core scheduled slot found in the last 21 days")
         return out
-    out["expected_latest_bar_open_utc"], out["expected_latest_bar_close_utc"] = _iso(expected), _iso(expected + period)
-    missing = 0 if last_open >= expected else _count_missing(schedule, tf, last_open, expected)
-    out["missing_expected_bars"] = missing
-    if missing > out["grace_missing_bars"]:
-        out.update(status="stale", reason="%d expected bar(s) missing since the last bar (grace %d)" % (missing, out["grace_missing_bars"]))
+    exp_poss = exp_poss if exp_poss is not None and exp_poss >= exp_core else exp_core
+    out["expected_latest_bar_open_utc"], out["expected_latest_bar_nominal_close_utc"] = _iso(exp_core), _iso(exp_core + period)
+    out["expected_latest_possible_bar_open_utc"] = _iso(exp_poss)
+    missing_core = 0 if last_open >= exp_core else _count_slots(schedule["core"], tf, last_open, exp_core)
+    missing_poss = 0 if last_open >= exp_poss else _count_slots(possible, tf, last_open, exp_poss)
+    out["missing_expected_bars"], out["missing_possible_bars"] = missing_core, missing_poss
+    grace = out["grace_missing_bars"]
+    # D1 only: a bar whose NOMINAL close just passed may not be complete at the broker yet (close not verified),
+    # so for a short window after it the newest expected bar is neither required nor assumed present.
+    boundary = tf == "D1" and last_open < exp_core and (now_ms - (exp_core + period)) < cal["d1_boundary_uncertainty_hours"] * HOUR_MS
+    effective_missing = missing_core - 1 if boundary else missing_core
+    if effective_missing > grace:
+        out.update(status="stale", reason="%d bar(s) the core schedule expects are missing since the last bar (grace %d)" % (missing_core, grace))
+    elif boundary:
+        out.update(status="unknown", reason="the newest D1 bar is within %.0f h of its NOMINAL close, which is not broker-verified" % cal["d1_boundary_uncertainty_hours"])
+    elif missing_poss > grace:
+        out.update(status="unknown", reason="%d possible bar(s) missing but some slots are calendar-uncertain (daylight saving or holiday); freshness cannot be established" % missing_poss)
     else:
-        out.update(status="fresh", reason="last bar is at or within grace of the newest expected bar")
+        out.update(status="fresh", reason="nothing beyond grace is missing, counting uncertain slots too")
     return out
 
 
 def find_gaps(rows, tf, cfg=None, schedule="infer"):
-    """Expected-but-absent bars (or trading dates for D1) inside the recent window. Uses the
-    inferred schedule, so holidays and daylight-saving shifts can appear as gaps."""
+    """Bars (or D1 trading dates) the CORE schedule expects but that are absent in the recent window.
+    Uncertain slots are reported separately and never counted as missing. Holidays and daylight-saving shifts
+    can still appear as gaps because the calendar is inferred, not verified."""
     cfg = cfg or load_config()
     out = {"status": "unknown", "window_days": cfg["calendar"]["gap_window_days"][tf], "missing_bars": None,
-           "missing_runs": None, "largest_runs": [], "calendar_basis": cfg["calendar"]["basis"],
+           "missing_runs": None, "largest_runs": [], "uncertain_slots_absent": None,
+           "calendar_basis": cfg["calendar"]["basis"], "calendar_verified": False,
            "note": "Inferred from the instrument's own history; not a verified calendar."}
     if not rows:
         out["status"] = "unavailable"
@@ -327,13 +370,17 @@ def find_gaps(rows, tf, cfg=None, schedule="infer"):
         return out
     last = rows[-1][0]
     start = max(rows[0][0], last - out["window_days"] * DAY_MS)
+    uncertain_absent = 0
     if tf == "D1":
         present = {(r[0] + 12 * HOUR_MS) // DAY_MS for r in rows}
-        day = (start + 12 * HOUR_MS) // DAY_MS
-        end = (last + 12 * HOUR_MS) // DAY_MS
-        # weekday of trading date d (days since epoch): epoch day 0 was a Thursday
-        expected = [d for d in range(day, end + 1) if ((d + 3) % 7) in schedule["core"]]
-        sequence = [(d, d in present) for d in expected]
+        day, end = (start + 12 * HOUR_MS) // DAY_MS, (last + 12 * HOUR_MS) // DAY_MS
+        sequence = []
+        for d in range(day, end + 1):
+            weekday = (d + 3) % 7                      # epoch day 0 was a Thursday
+            if weekday in schedule["core"]:
+                sequence.append((d, d in present))
+            elif weekday in schedule["uncertain"] and d not in present:
+                uncertain_absent += 1
         label = lambda d: datetime.fromtimestamp(d * DAY_MS / 1000.0, timezone.utc).date().isoformat()
     else:
         step = PERIOD_MS[tf]
@@ -341,8 +388,11 @@ def find_gaps(rows, tf, cfg=None, schedule="infer"):
         t = -(-start // step) * step
         sequence = []
         while t <= last:
-            if _slot(t, tf) in schedule["core"]:
+            slot = _slot(t, tf)
+            if slot in schedule["core"]:
                 sequence.append((t, t in present))
+            elif slot in schedule["uncertain"] and t not in present:
+                uncertain_absent += 1
             t += step
         label = _iso
     runs, current = [], None
@@ -356,6 +406,7 @@ def find_gaps(rows, tf, cfg=None, schedule="infer"):
             current[1] = key
             current[2] += 1
     out.update(status="completed", missing_bars=sum(r[2] for r in runs), missing_runs=len(runs),
+               uncertain_slots_absent=uncertain_absent,
                largest_runs=[{"start": label(r[0]), "end": label(r[1]), "bars": r[2]}
                              for r in sorted(runs, key=lambda r: -r[2])[:5]])
     return out
@@ -372,116 +423,151 @@ def horizon_label(tf, fast, slow):
             "note": "Each timeframe measures a different period; directions on different timeframes are not the same horizon."}
 
 
-def _analyze_rows(instrument, rows, quality, tf, source, cfg, now_ms=None, as_of_ms=None, freshness=None, gaps=None):
+INDIVIDUAL_SCOPE = "individual_latest_completed_bar"
+ALIGNED_SCOPE = "aligned_to_common_as_of"
+
+
+def _analyze_rows(instrument, rows, quality, tf, source, cfg, freshness=None, gaps=None, scope=INDIVIDUAL_SCOPE, as_of_ms=None):
+    """Calculation on already-prepared, already-completed rows. `status` is the CALCULATION status only; whether the
+    data is current is `data_status` / `metrics_current`. Individual measurements use the timeframe's own latest bar."""
     spec = cfg["trend"]
-    out = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "source": source,
-           "status": "completed", "observations": len(rows), "direction": "unavailable", "metrics": {},
-           "evidence": [], "limitations": [], "horizon": horizon_label(tf, spec["fast_ema"], spec["slow_ema"]),
-           "data_quality": quality, "freshness": freshness, "gaps": gaps,
+    data_status = freshness["status"] if freshness else "not_assessed"
+    out = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "source": source, "scope": scope,
+           "status": "completed", "data_status": data_status, "metrics_current": False,
+           "observations": len(rows), "direction": "unavailable", "metrics": {}, "evidence": [], "limitations": [],
+           "horizon": horizon_label(tf, spec["fast_ema"], spec["slow_ema"]), "data_quality": quality,
+           "freshness": freshness, "gaps": gaps, "close_basis": CLOSE_BASIS, "broker_session_close_verified": False,
            "last_bar_open_utc": _iso(rows[-1][0]) if rows else None,
-           "last_bar_close_utc": _iso(rows[-1][0] + PERIOD_MS[tf]) if rows else None,
-           "as_of_utc": _iso(as_of_ms) if as_of_ms is not None else None, "metrics_current": False}
+           "last_bar_nominal_close_utc": _iso(rows[-1][0] + PERIOD_MS[tf]) if rows else None,
+           "measurement_as_of_utc": _iso(rows[-1][0] + PERIOD_MS[tf]) if rows else None,
+           "requested_as_of_utc": _iso(as_of_ms) if as_of_ms is not None else None}
     if len(rows) < spec["min_bars"]:
-        out["status"] = "insufficient_data"
+        out["status"] = "insufficient_data" if rows else "unavailable"
         out["limitations"].append("At least %d valid completed bars are required so the EMA seed no longer matters." % spec["min_bars"])
         return out
     closes = [r[4] for r in rows]
     last = closes[-1]
     ema_fast, ema_slow = _ema(closes, spec["fast_ema"]), _ema(closes, spec["slow_ema"])
     atr14, rsi14 = _atr(rows, 14), _rsi(closes, 14)
-    ret20 = last / closes[-21] - 1.0
-    ret60 = last / closes[-61] - 1.0
     out["direction"] = ("bullish" if ema_fast > ema_slow and last > ema_fast else
                         "bearish" if ema_fast < ema_slow and last < ema_fast else "mixed")
-    out["timestamp_utc"] = out["last_bar_open_utc"]          # kept for compatibility: this is a bar OPEN time
+    out["timestamp_utc"] = out["last_bar_open_utc"]          # kept for compatibility: a bar OPEN time
     out["metrics"] = {"last_close": last, "ema20": ema_fast, "ema50": ema_slow, "atr14": atr14,
                       "atr14_pct": atr14 / last * 100.0, "rsi14": rsi14,
-                      "return_20_bars_pct": ret20 * 100.0, "return_60_bars_pct": ret60 * 100.0}
+                      "return_20_bars_pct": (last / closes[-21] - 1.0) * 100.0,
+                      "return_60_bars_pct": (last / closes[-61] - 1.0) * 100.0}
     out["atr14_pct_percentile"] = atr_percentile(rows, cfg)
-    fresh = freshness is not None and freshness.get("status") == "fresh"
-    cut = as_of_ms is not None and rows[-1][0] + PERIOD_MS[tf] < as_of_ms
-    out["metrics_current"] = bool(fresh)
-    if freshness is None:
+    out["metrics_current"] = bool(scope == INDIVIDUAL_SCOPE and data_status == "fresh")
+    if scope == ALIGNED_SCOPE:
+        out["limitations"].append("These figures are cut to a common as-of for the combined verdict only. They are NOT this timeframe's latest measurements.")
+    elif data_status == "not_assessed":
         out["limitations"].append("Freshness was not assessed (no snapshot time supplied); metrics are not confirmed current.")
-    elif freshness.get("status") != "fresh":
-        out["status"] = "stale" if freshness.get("status") == "stale" else "freshness_%s" % freshness.get("status")
-        out["limitations"].append("Data is not confirmed current (%s). ATR%% and all other metrics describe the as-of time, not now." % freshness.get("reason"))
+    elif data_status != "fresh":
+        out["limitations"].append("Data is %s (%s). These are the latest completed bars available, not a confirmed-current reading." % (data_status, freshness.get("reason")))
     out["evidence"].append("EMA%d is %s EMA%d and price is %s EMA%d." % (
         spec["fast_ema"], "above" if ema_fast > ema_slow else "below" if ema_fast < ema_slow else "equal to", spec["slow_ema"],
         "above" if last > ema_fast else "below" if last < ema_fast else "at", spec["fast_ema"]))
     out["evidence"].append("RSI(14) is %.1f; it is a momentum measure, not a standalone instruction." % rsi14)
     out["limitations"] += ["No broker spread, financing, news, order-book or fundamental inputs are included.",
-                           "Direction is a descriptive EMA classification, not a prediction or recommendation."]
-    if cut:
-        out["limitations"].append("Bars were cut back to the common as-of; this timeframe has fresher data that is deliberately excluded.")
+                           "Direction is a descriptive EMA classification, not a prediction or recommendation.",
+                           "Bar closes are nominal (open + period); broker session closes are not verified."]
     return out
 
 
 def analyze_asset(instrument, bars, timeframe="H1", source="Ami local history", now_ms=None, as_of_ms=None, config=None):
     """Descriptive trend, momentum and volatility summary; not a trade signal.
-    Pass now_ms (snapshot time, UTC ms) to enable completed-bar filtering and freshness checks."""
+    With now_ms it uses completed bars only and assesses freshness. With as_of_ms the bars are cut back and the
+    result is labelled as a cut (never current)."""
     cfg = config or load_config()
     rows, quality = prepare_bars(bars)
-    freshness = assess_freshness(rows, timeframe, now_ms, cfg) if (timeframe in PERIOD_MS and now_ms is not None) else None
-    rows, excluded = completed_only(rows, timeframe, now_ms=now_ms, as_of_ms=as_of_ms) if timeframe in PERIOD_MS else (rows, 0)
+    supported = timeframe in PERIOD_MS
+    freshness = assess_freshness(rows, timeframe, now_ms, cfg) if (supported and now_ms is not None) else None
+    if supported:
+        rows, excluded = completed_only(rows, timeframe, now_ms=now_ms, as_of_ms=as_of_ms)
+    else:
+        excluded = 0
     quality["incomplete_bars_excluded"] = excluded
-    gaps = find_gaps(rows, timeframe, cfg) if timeframe in PERIOD_MS else None
-    return _analyze_rows(instrument, rows, quality, timeframe, source, cfg, now_ms, as_of_ms, freshness, gaps)
+    gaps = find_gaps(rows, timeframe, cfg) if supported else None
+    scope = ALIGNED_SCOPE if as_of_ms is not None else INDIVIDUAL_SCOPE
+    result = _analyze_rows(instrument, rows, quality, timeframe, source, cfg, freshness, gaps, scope, as_of_ms)
+    if as_of_ms is not None:
+        result["scope"] = "cut_to_requested_as_of"
+        result["metrics_current"] = False
+    return result
 
 
 # ----------------------------------------------------------------- analyze_timeframes
 def analyze_timeframes(instrument, timeframe_bars, source="Ami local history", now_ms=None, required=None, config=None):
-    """Compare timeframes at ONE common as-of time built from completed bars only.
-    Refuses a combined verdict when any required timeframe is stale, unknown or unavailable."""
+    """Each timeframe keeps its OWN latest completed-bar measurements and its own as-of (`timeframes`).
+    A combined verdict is a separate step: it uses a common as-of built from completed bars (the earliest nominal
+    close among required timeframes) and is REFUSED, with reasons, unless every required timeframe is fresh and
+    computable. Aligned figures appear only in `aligned_snapshot`, and only when a verdict is produced."""
     cfg = config or load_config()
     frames = {str(tf).upper(): bars for tf, bars in (timeframe_bars or {}).items()}
-    prepared = {}
+    required = [str(x).upper() for x in (required or frames)]
+    individual, closed_rows = {}, {}
     for tf, bars in frames.items():
         rows, quality = prepare_bars(bars)
         if tf not in PERIOD_MS:
-            prepared[tf] = None
+            individual[tf] = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "status": "unavailable",
+                              "data_status": "unavailable", "scope": INDIVIDUAL_SCOPE, "metrics_current": False,
+                              "limitations": ["Unsupported timeframe: no bar length is defined."]}
             continue
         freshness = assess_freshness(rows, tf, now_ms, cfg)
         closed, excluded = completed_only(rows, tf, now_ms=now_ms)
         quality["incomplete_bars_excluded"] = excluded
-        prepared[tf] = {"rows": closed, "quality": quality, "freshness": freshness}
-    required = [str(x).upper() for x in (required or frames)]
-    closes = [p["rows"][-1][0] + PERIOD_MS[tf] for tf, p in prepared.items()
-              if p and p["rows"] and tf in required]
-    as_of = min(closes) if closes else None
-    analyses = {}
-    for tf, p in prepared.items():
-        if p is None:
-            analyses[tf] = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "status": "unavailable",
-                            "limitations": ["Unsupported timeframe: no bar length is defined."]}
-            continue
-        cut, extra = completed_only(p["rows"], tf, as_of_ms=as_of)
-        quality = dict(p["quality"])
-        quality["excluded_by_common_as_of"] = extra
-        gaps = find_gaps(p["rows"], tf, cfg)
-        analyses[tf] = _analyze_rows(instrument, cut, quality, tf, source, cfg, now_ms, as_of, p["freshness"], gaps)
-        if extra:
-            analyses[tf]["metrics_current"] = False
+        gaps = find_gaps(closed, tf, cfg)
+        closed_rows[tf] = (closed, quality)
+        individual[tf] = _analyze_rows(instrument, closed, quality, tf, source, cfg, freshness, gaps, INDIVIDUAL_SCOPE)
+    for tf in required:
+        individual.setdefault(tf, {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "status": "unavailable",
+                                   "data_status": "unavailable", "scope": INDIVIDUAL_SCOPE, "metrics_current": False,
+                                   "limitations": ["No data supplied for this required timeframe."]})
+    groups = {"fresh": [], "stale": [], "unknown": [], "unavailable": []}
+    for tf, a in individual.items():
+        ds = a.get("data_status")
+        groups[ds if ds in groups else "unknown"].append(tf)
+    available = [tf for tf, a in individual.items() if a.get("direction") not in (None, "unavailable")]
+    result = {"skill": "analyze_timeframes", "instrument": instrument, "snapshot_utc": _iso(now_ms),
+              "required_timeframes": required, "timeframes": individual,
+              "timeframe_scope": "each timeframe shows its own latest completed-bar measurements and its own as-of",
+              "available_timeframes": len(available), "available_timeframe_names": available,
+              "fresh_timeframes": groups["fresh"], "stale_timeframes": groups["stale"],
+              "unknown_timeframes": groups["unknown"], "unavailable_timeframes": groups["unavailable"],
+              "horizons": {tf: a.get("horizon") for tf, a in individual.items() if a.get("horizon")},
+              "horizon_warning": "Timeframe directions describe different horizons (e.g. 20/50 bars is hours on M15 and weeks on D1).",
+              "as_of_rule": "common as-of = earliest nominal close among required timeframes; used only for the combined verdict",
+              "close_basis": CLOSE_BASIS, "aligned_snapshot": None}
     reasons = []
     for tf in required:
-        a = analyses.get(tf)
-        if a is None:
-            reasons.append("%s: no data supplied" % tf)
-        elif a["status"] != "completed":
+        a = individual[tf]
+        if a["data_status"] != "fresh":
             fr = a.get("freshness") or {}
-            reasons.append("%s: %s (%s)" % (tf, a["status"], fr.get("reason") or "; ".join(a.get("limitations", []))[:120]))
-    usable = [a for a in analyses.values() if a["status"] in ("completed", "stale") or a["status"].startswith("freshness_")]
-    result = {"skill": "analyze_timeframes", "instrument": instrument, "common_as_of_utc": _iso(as_of),
-              "as_of_rule": "earliest last-bar CLOSE among required timeframes; later bars excluded; no forward fill",
-              "snapshot_utc": _iso(now_ms), "required_timeframes": required, "timeframes": analyses,
-              "available_timeframes": len([a for a in analyses.values() if a.get("direction") not in (None, "unavailable")]),
-              "horizons": {tf: a.get("horizon") for tf, a in analyses.items() if a.get("horizon")},
-              "horizon_warning": "Timeframe directions describe different horizons (e.g. 20/50 bars is hours on M15 and weeks on D1)."}
+            reasons.append("%s is %s%s" % (tf, a["data_status"], (": " + fr["reason"]) if fr.get("reason") else ""))
+        elif a["status"] != "completed":
+            reasons.append("%s analysis is %s" % (tf, a["status"]))
+    closes = [closed_rows[tf][0][-1][0] + PERIOD_MS[tf] for tf in required if tf in closed_rows and closed_rows[tf][0]]
     if reasons or not closes:
-        result.update(status="refused", alignment="refused", refusal_reasons=reasons or ["no usable timeframe data"],
-                      directional_conflict=None)
+        result.update(status="completed", combined_verdict_status="refused", alignment="refused",
+                      refusal_reasons=reasons or ["no usable timeframe data"], common_as_of_utc=None,
+                      directional_conflict=None,
+                      combined_verdict_note="No combined verdict and no aligned figures are given because a required timeframe is not fresh.")
         return result
-    dirs = [analyses[tf]["direction"] for tf in required]
+    as_of = min(closes)
+    aligned = {}
+    for tf in required:
+        rows, quality = closed_rows[tf]
+        cut, extra = completed_only(rows, tf, as_of_ms=as_of)
+        q = dict(quality)
+        q["excluded_by_common_as_of"] = extra
+        aligned[tf] = _analyze_rows(instrument, cut, q, tf, source, cfg, individual[tf]["freshness"], None, ALIGNED_SCOPE, as_of)
+    bad = [tf for tf, a in aligned.items() if a["status"] != "completed"]
+    if bad:
+        result.update(status="completed", combined_verdict_status="refused", alignment="refused",
+                      refusal_reasons=["%s has too little history at the common as-of" % tf for tf in bad],
+                      common_as_of_utc=None, directional_conflict=None)
+        return result
+    dirs = [aligned[tf]["direction"] for tf in required]
     bull, bear, mixed = dirs.count("bullish"), dirs.count("bearish"), dirs.count("mixed")
     if bull and bear:
         alignment = "conflicted"                     # only bullish versus bearish is a directional conflict
@@ -493,8 +579,14 @@ def analyze_timeframes(instrument, timeframe_bars, source="Ami local history", n
         alignment = "aligned_mixed"
     else:
         alignment = "partially_mixed"                # one direction plus 'mixed' timeframes; not a conflict
-    result.update(status="completed", alignment=alignment, directional_conflict=bool(bull and bear),
-                  direction_counts={"bullish": bull, "bearish": bear, "mixed": mixed})
+    result.update(status="completed", combined_verdict_status="produced", alignment=alignment,
+                  directional_conflict=bool(bull and bear), direction_counts={"bullish": bull, "bearish": bear, "mixed": mixed},
+                  common_as_of_utc=_iso(as_of),
+                  aligned_snapshot={"scope": ALIGNED_SCOPE, "as_of_utc": _iso(as_of),
+                                    "warning": "Aligned figures for the combined verdict only. Not the latest individual measurements.",
+                                    "timeframes": {tf: {"direction": a["direction"], "last_bar_nominal_close_utc": a["last_bar_nominal_close_utc"],
+                                                        "excluded_by_common_as_of": a["data_quality"]["excluded_by_common_as_of"]}
+                                                   for tf, a in aligned.items()}})
     return result
 
 
@@ -587,12 +679,42 @@ def effective_sample_size(x, y, lags=10):
 
 
 def fisher_ci(r, n_eff, confidence=0.95):
-    """Fisher z confidence interval for a Pearson correlation. None when n_eff <= 3 or r is unusable."""
+    """Fisher z confidence interval for a Pearson correlation. None when n_eff <= 3 or r is unusable.
+    EXPLORATORY: it assumes the (effective) observations are close to independent."""
     if r is None or n_eff is None or n_eff <= 3 or abs(r) >= 1.0:
         return None
     z = NormalDist().inv_cdf(0.5 + confidence / 2.0)
     centre, half = math.atanh(r), z / math.sqrt(n_eff - 3.0)
     return [math.tanh(centre - half), math.tanh(centre + half)]
+
+
+def block_bootstrap_ci(x, y, block, resamples, confidence=0.95, seed=12345):
+    """Moving-block bootstrap percentile interval for Pearson correlation. Resamples paired blocks so that
+    short-range serial dependence and volatility clustering inside a block are kept. Deterministic for a seed.
+    Slower than Fisher; off by default (config correlation.bootstrap_resamples = 0)."""
+    import random
+    n = len(x)
+    if n < 2 * block or resamples < 50:
+        return None
+    rng = random.Random(seed)
+    starts = n - block + 1
+    draws = []
+    per = -(-n // block)
+    for _ in range(resamples):
+        xs, ys = [], []
+        for _ in range(per):
+            s0 = rng.randrange(starts)
+            xs.extend(x[s0:s0 + block])
+            ys.extend(y[s0:s0 + block])
+        r = _pearson(xs[:n], ys[:n])
+        if r is not None:
+            draws.append(r)
+    if len(draws) < 50:
+        return None
+    draws.sort()
+    lo = draws[int(((1 - confidence) / 2.0) * len(draws))]
+    hi = draws[min(len(draws) - 1, int((1 - (1 - confidence) / 2.0) * len(draws)))]
+    return [lo, hi]
 
 
 def _reliability(n, n_eff, spec):
@@ -610,10 +732,16 @@ def _reliability(n, n_eff, spec):
     return level, warnings
 
 
+FISHER_LIMITATION = ("Fisher interval with a Bartlett effective sample size. Exploratory: it does not model volatility clustering "
+                     "and is probably too narrow for real return data. A moving-block bootstrap is the recommended check "
+                     "(config correlation.bootstrap_resamples).")
+
+
 def analyze_correlations(instrument_bars, lookback=None, min_observations=None, timeframe="H1", now_ms=None,
                          as_of_ms=None, config=None):
-    """Descriptive pairwise correlations of exact-interval aligned returns. Not a signal and not a
-    diversification test. Rolling values are exploratory only."""
+    """Descriptive pairwise correlations of exact-interval aligned returns, using each instrument's latest valid bars of
+    THIS timeframe only (independent of any other timeframe's freshness). Not a signal, not a diversification test.
+    Instruments whose data is not fresh are excluded and listed. Rolling values are exploratory only."""
     cfg = config or load_config()
     spec = dict(cfg["correlation"])
     if min_observations is not None:
@@ -622,7 +750,7 @@ def analyze_correlations(instrument_bars, lookback=None, min_observations=None, 
         spec["rolling_window"] = lookback
     period = PERIOD_MS.get(timeframe)
     names = sorted(instrument_bars or {})
-    excluded, prepared = {}, {}
+    excluded, prepared, last_close = {}, {}, {}
     for name in names:
         rows, quality = prepare_bars(instrument_bars[name])
         if period is not None and now_ms is not None:
@@ -632,12 +760,14 @@ def analyze_correlations(instrument_bars, lookback=None, min_observations=None, 
                 continue
         if period is not None:
             rows, _ = completed_only(rows, timeframe, now_ms=now_ms)
-        prepared[name] = (rows, quality)
+        prepared[name] = rows
+        if rows:
+            last_close[name] = _iso(rows[-1][0] + (period or 0))
     step = period
-    ends = [r[-1][0] + (step or 0) for r, _ in prepared.values() if r]
+    ends = [r[-1][0] + (step or 0) for r in prepared.values() if r]
     as_of = as_of_ms if as_of_ms is not None else (min(ends) if ends else None)
     series = {}
-    for name, (rows, quality) in prepared.items():
+    for name, rows in prepared.items():
         if as_of is not None and step is not None:
             rows = [r for r in rows if r[0] + step <= as_of]
         # Key returns by both endpoints: equal end timestamps alone can hide different-duration returns.
@@ -645,7 +775,9 @@ def analyze_correlations(instrument_bars, lookback=None, min_observations=None, 
                         for i in range(1, len(rows)) if rows[i - 1][4] > 0}
     used = sorted(series)
     n_pairs = len(used) * (len(used) - 1) // 2
+    bonf_level = 1.0 - 0.05 / n_pairs if n_pairs else None
     z_adj = NormalDist().inv_cdf(1 - (0.05 / n_pairs) / 2.0) if n_pairs else None
+    block = spec.get("bootstrap_block", {}).get(timeframe, 24)
     pairs = []
     for i, left in enumerate(used):
         for right in used[i + 1:]:
@@ -654,41 +786,54 @@ def analyze_correlations(instrument_bars, lookback=None, min_observations=None, 
             base = {"left": left, "right": right, "observations": len(x)}
             if len(x) < spec["min_observations"]:
                 pairs.append(dict(base, status="insufficient_data", reliability="insufficient", pearson=None, spearman=None,
-                                  effective_observations=None, ci95=None, warnings=["fewer than %d aligned observations" % spec["min_observations"]],
+                                  effective_observations=None, ci=None, ci_bonferroni=None, ci_block_bootstrap=None,
+                                  warnings=["fewer than %d aligned observations" % spec["min_observations"]],
                                   exploratory_rolling=None))
                 continue
             r = _pearson(x, y)
             n_eff = effective_sample_size(x, y, spec["acf_lags"])
             level, warnings = _reliability(len(x), n_eff, spec)
             ci = fisher_ci(r, n_eff, spec["confidence"])
-            ci_adj = None
+            ci_obj = {"method": "fisher_z_effective_n", "level": spec["confidence"], "interval": ci, "status": "exploratory",
+                      "limitation": FISHER_LIMITATION} if ci else None
+            bonf = None
             if r is not None and n_eff > 3 and z_adj and abs(r) < 1:
                 half = z_adj / math.sqrt(n_eff - 3.0)
-                ci_adj = [math.tanh(math.atanh(r) - half), math.tanh(math.atanh(r) + half)]
+                bonf = {"method": "fisher_z_effective_n_bonferroni", "level": bonf_level, "pairs_tested": n_pairs,
+                        "interval": [math.tanh(math.atanh(r) - half), math.tanh(math.atanh(r) + half)], "status": "exploratory"}
+            boot = None
+            if spec.get("bootstrap_resamples", 0) >= 50:
+                interval = block_bootstrap_ci(x, y, block, int(spec["bootstrap_resamples"]), spec["confidence"])
+                if interval:
+                    boot = {"method": "moving_block_bootstrap", "level": spec["confidence"], "interval": interval,
+                            "block_length": block, "resamples": int(spec["bootstrap_resamples"])}
             n_roll = min(int(spec["rolling_window"]), len(x))
             rolling = None
             if n_roll >= spec["min_observations"]:
                 rr = _pearson(x[-n_roll:], y[-n_roll:])
                 rolling = {"label": "EXPLORATORY: short-window value, not a signal; expect large noise",
                            "observations": n_roll, "pearson": rr,
-                           "ci95_naive": fisher_ci(rr, float(n_roll), spec["confidence"]),
+                           "ci_naive": fisher_ci(rr, float(n_roll), spec["confidence"]),
                            "window_start_utc": _iso(intervals[-n_roll][0]), "window_end_utc": _iso(intervals[-1][1]),
                            "span_hours": round((intervals[-1][1] - intervals[-n_roll][0]) / HOUR_MS, 1)}
             pairs.append(dict(base, status="completed", reliability=level, pearson=r,
                               spearman=_pearson(_rank(x), _rank(y)), effective_observations=round(n_eff, 1),
-                              ci95=ci, ci95_multiple_comparison_adjusted=ci_adj, warnings=warnings,
+                              ci=ci_obj, ci_bonferroni=bonf, ci_block_bootstrap=boot, warnings=warnings,
                               first_return_start_utc=_iso(intervals[0][0]), last_return_end_utc=_iso(intervals[-1][1]),
                               exploratory_rolling=rolling))
     status = "completed" if any(p["status"] == "completed" for p in pairs) else "insufficient_data"
-    return {"skill": "analyze_correlations", "status": status, "timeframe": timeframe,
+    return {"skill": "analyze_correlations", "status": status, "timeframe": timeframe, "scope": "aligned_%s_returns" % timeframe,
+            "scope_note": "Aligned to the earliest latest-close among the included instruments. Independent of other timeframes' freshness.",
             "as_of_utc": _iso(as_of), "snapshot_utc": _iso(now_ms), "instruments_used": used,
-            "instruments_excluded": excluded, "pairs_tested": n_pairs,
-            "bonferroni_alpha": (0.05 / n_pairs) if n_pairs else None,
-            "method": "Pearson (with Fisher interval) and Spearman correlation of close-to-close returns with identical start and end timestamps",
+            "instrument_last_close_utc": last_close, "instruments_excluded": excluded, "pairs_tested": n_pairs,
+            "bonferroni_level": bonf_level, "bonferroni_alpha": (0.05 / n_pairs) if n_pairs else None,
+            "close_basis": CLOSE_BASIS,
+            "method": "Pearson (Fisher interval, exploratory) and Spearman correlation of close-to-close returns with identical start and end timestamps",
             "pairs": pairs,
             "limitations": ["Correlation is not causation and is not a test of diversification or of a trading opportunity.",
                             "Returns with different start or end timestamps are excluded; no forward filling is used.",
-                            spec["ci_note"],
-                            "%d pairs are examined at once; some large values are expected by chance, so use the multiple-comparison-adjusted interval when one pair stands out." % n_pairs,
+                            FISHER_LIMITATION,
+                            "%d pairs are examined at once; some large values are expected by chance. The Bonferroni interval has a stated level of %s." % (
+                                n_pairs, ("%.4f" % bonf_level) if bonf_level else "n/a"),
                             "Rolling values use the latest aligned observations, not a fixed calendar span, and are exploratory only.",
                             "Correlations must not be used to rank strategies, select candidates or change paper trading."]}

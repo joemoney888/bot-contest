@@ -15,12 +15,30 @@
   },
   "calendar": {
     "basis": "empirical_history_not_broker_verified",
-    "schedule_weeks": {"M15": 8, "H1": 8, "D1": 52},
-    "min_schedule_weeks": {"M15": 6, "H1": 6, "D1": 26},
+    "schedule_weeks": {
+      "M15": 8,
+      "H1": 8,
+      "D1": 52
+    },
+    "min_schedule_weeks": {
+      "M15": 6,
+      "H1": 6,
+      "D1": 26
+    },
     "core_slot_frequency": 0.8,
-    "grace_missing_bars": {"M15": 2, "H1": 1, "D1": 1},
-    "gap_window_days": {"M15": 28, "H1": 28, "D1": 365},
-    "note": "No broker-verified trading calendar is stored in the repository. Expected bars are inferred from each instrument's own recent history (weekly slots seen in at least core_slot_frequency of recent weeks). Holidays and daylight-saving shifts can still look like gaps."
+    "grace_missing_bars": {
+      "M15": 2,
+      "H1": 1,
+      "D1": 0
+    },
+    "gap_window_days": {
+      "M15": 28,
+      "H1": 28,
+      "D1": 365
+    },
+    "note": "No broker-verified trading calendar is stored in the repository. Expected bars are inferred from each instrument's own history. Slots seen in at least core_slot_frequency of recent weeks are core; slots seen in fewer (but at least uncertain_slot_min_frequency) are UNCERTAIN (daylight-saving shifts, holidays) and can make freshness 'unknown' but never 'fresh' by omission. D1 grace is 0 and a window after each nominal D1 close is 'unknown'. All bar closes are nominal (open + period).",
+    "uncertain_slot_min_frequency": 0.2,
+    "d1_boundary_uncertainty_hours": 2
   },
   "correlation": {
     "min_observations": 20,
@@ -28,7 +46,13 @@
     "rolling_window": 60,
     "acf_lags": 10,
     "confidence": 0.95,
-    "ci_note": "Fisher z interval using effective sample size from a Bartlett-type autocorrelation adjustment. It does not model volatility clustering and is likely still too narrow."
+    "ci_note": "Fisher interval with a Bartlett effective sample size. Exploratory only: it ignores volatility clustering. A moving-block bootstrap is the recommended check and is off by default.",
+    "bootstrap_resamples": 0,
+    "bootstrap_block": {
+      "H1": 24,
+      "M15": 96,
+      "D1": 5
+    }
   },
   "sentiment": {
     "validated": false,
