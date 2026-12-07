@@ -4,6 +4,7 @@ import csv, json, math, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backtest as bt, templates as tp, search as se
+import freshness, spreadinfo, trade_records, ledger
 
 OUT = se.OUT
 
@@ -41,6 +42,20 @@ def main():
         lines.append("| %d | %s%s %s | %d / %+.3f | %d / %+.3f | %d / %+.3f | %d / %+.3f | %+.2f |" % (
             i, tag, x["g"]["tpl"], json.dumps(x["g"]["p"]), x["train"]["n"], x["train"]["mean"], x["val"]["n"], x["val"]["mean"],
             x["hold"]["n"], x["hold"]["mean"], fs["n"], fs["mean"], fs["total"]))
+    fr_res, led_note = None, None
+    try:                                            # Stage 2A additions: must never break the existing leaderboard
+        import collect as cl
+        now = freshness.now_ms()
+        fr_res = freshness.assess_universe(list(U), now, "H1", cl.read_bars)
+        cont = [(se.short(x["g"]), x["g"], x.get("found_ms", 0)) for x in contenders]
+        uniq = list({c[0]: c for c in cont}.values())
+        r = trade_records.reconcile(U, uniq, now, fresh=fr_res["by_instrument"], snapshot=spreadinfo.load_snapshot())
+        led_note = "Ledger (research/out/ledger): +%d decisions, +%d entries, +%d exits this run; %d instrument-strategy pairs skipped as not fresh; %d trades open at data end (not recorded as outcomes)." % (
+            r["decisions"], r["entries"], r["exits"], r["skipped_not_fresh"], r["open_at_data_end"])
+    except Exception as e:
+        led_note = "Ledger/freshness step failed (%s: %s); the leaderboard above is unaffected." % (type(e).__name__, e)
+    lines += ["", "## Data freshness"] + (["- " + s if not s.startswith("-") else s for s in freshness.describe(fr_res)] if fr_res else ["Freshness not assessed."])
+    lines += ["", led_note]
     lines += ["", "Costs: each round trip pays the instrument's spread x%.1f; swap ignored. 'R' = profit in units of the stop distance." % bt.SPREAD_BUFFER]
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, "leaderboard.md"), "w").write("\n".join(lines) + "\n")

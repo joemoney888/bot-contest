@@ -4,7 +4,7 @@
 3. Is there anything worth trading at all? If not, the verdict is FLAT: stay out. Ami never promotes itself to real money.
 Writes out/policy.json (template weights used by search.py) and out/doctor.md (what it found and what it changed). Train and validation data only for the
 template check; the holdout and forward columns are never used to rank, only to flag."""
-import json, os, random, sys, time
+import json, math, os, random, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search as se, templates as tp, backtest as bt, gate
@@ -56,6 +56,30 @@ def audit(x):
     return f
 
 
+def forward_counts():
+    """{strategy short hash: number of forward trades} from out/forward_trades.csv (empty if absent)."""
+    import csv
+    p = os.path.join(se.OUT, "forward_trades.csv"); c = {}
+    try:
+        for r in csv.DictReader(open(p)):
+            c[r["strategy"]] = c.get(r["strategy"], 0) + 1
+    except Exception:
+        pass
+    return c
+
+
+def make_verdict(good, tested, fwd, health):
+    """FLAT when nothing passes the screening flags. Otherwise an UNPROVEN message: the flags are a screen, not evidence of edge."""
+    if not good:
+        return "FLAT: no candidate passes the audit, so Ami would stay out"
+    need_t = math.sqrt(2 * math.log(max(int(tested), 3)))
+    best = max(fwd.values()) if fwd else 0
+    alive = [t for t, h in health.items() if h["gross"] >= GROSS_EDGE]
+    return ("NO PROVEN EDGE: %d candidate(s) pass the screening flags only. Screening flags are not evidence of edge. %d strategies tested, so an in-sample result needs |t| of about %.1f; "
+            "most forward trades for any candidate: %d of the %d needed; templates with gross edge >= %.2f R: %s. Ami would stay out." % (
+                good, int(tested), need_t, best, FORWARD_MIN, GROSS_EDGE, ", ".join(alive) if alive else "none"))
+
+
 def run():
     U = se.load_universe("H1")
     if not U:
@@ -81,7 +105,7 @@ def run():
                 f.append("gate check failed: %s" % e)
         good += (not f)
         rows.append((x["g"]["tpl"], x["train"]["mean"], x["val"]["mean"], x["hold"]["n"], x["hold"]["mean"], f))
-    verdict = "TRADE-WORTHY CANDIDATE EXISTS (still needs %d+ forward trades)" % FORWARD_MIN if good else "FLAT: no candidate passes the audit, so Ami would stay out"
+    verdict = make_verdict(good, st.get("tested", 0), forward_counts(), health)
     alive = [t for t, h in health.items() if h["gross"] >= GROSS_EDGE]
     L = ["# Ami doctor (%s UTC)" % time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "", "**Verdict: %s**" % verdict, "",
          "## Does any template earn before costs? (train+validation, cost gate %.2f R, %d random settings each)" % (se.COST_CAP, SAMPLES), "",
@@ -95,6 +119,12 @@ def run():
               "| template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |", "|---|---|---|---|---|---|---|---|---|"]
         L += ["| %s | %d | %.0f | %+.3f | %+.3f | %.0f%% | %.0f%% | %.1f | %.1f |" % (t, e["n"], 100 * e["gate_on_frac"], e["ungated_mean"], e["gated_mean"], 100 * e["pos_days_ungated"], 100 * e["pos_days_gated"], e["dd_ungated"], e["dd_gated"]) for t, e in gate_rows]
         L += ["", "These columns cover the whole window, including the data each candidate was selected on, so a good gated number here is NOT evidence. Evidence is only the holdout and forward columns."]
+    try:
+        import freshness, collect as cl
+        fr = freshness.assess_universe(list(U), freshness.now_ms(), "H1", cl.read_bars)
+        L += ["", "## Data freshness"] + freshness.describe(fr)
+    except Exception as e:
+        L += ["", "## Data freshness", "Not assessed (%s)." % type(e).__name__]
     L += ["", "## What the doctor changed", "- `policy.json`: template search weights above (affects where Ami searches, never what counts as evidence).",
           "- Nothing else. Cost cap, holdout veto and forward evidence rules are fixed code and change only by a committed diff."]
     os.makedirs(se.OUT, exist_ok=True)
