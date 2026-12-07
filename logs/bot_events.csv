@@ -380,3 +380,5 @@ ts_utc,label,code,detail
 2026-12-05T18:50:36Z,GLM-C-v1,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-05T18:50:37Z,GLM-C-v2,RUNNER_FAULT,RuntimeError: API error CANT_ROUTE_REQUEST: Cannot route request
 2026-12-07T08:30:32Z,ChatGPT-A-v1,ORDER_SENT,side=BUY lots=3.25 stop=0.00200 target=0.003 branch=floor
+2026-12-07T10:00:56Z,Claude-A-v2,FINALIZE_SKIP,
+2026-12-07T10:01:09Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.59 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
