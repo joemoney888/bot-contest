@@ -1,5 +1,5 @@
 {
- "made": "2026-12-07T22:53:28Z",
+ "made": "2026-12-07T23:16:08Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -26,9 +26,9 @@
   },
   "swing_retest": {
    "n": 12,
-   "gross": -0.0249,
-   "net": -0.0863,
-   "gross_best": 0.0063
+   "gross": -0.025,
+   "net": -0.0865,
+   "gross_best": 0.0064
   },
   "donchian": {
    "n": 12,
@@ -38,21 +38,21 @@
   },
   "ema_cross": {
    "n": 12,
-   "gross": -0.0288,
-   "net": -0.0972,
-   "gross_best": 0.098
+   "gross": -0.029,
+   "net": -0.0976,
+   "gross_best": 0.0967
   },
   "rsi_rev": {
    "n": 6,
-   "gross": -0.047,
-   "net": -0.1297,
-   "gross_best": 0.0671
+   "gross": -0.0488,
+   "net": -0.1289,
+   "gross_best": 0.0661
   },
   "momentum": {
    "n": 12,
-   "gross": 0.0217,
-   "net": -0.0421,
-   "gross_best": 0.1034
+   "gross": 0.0216,
+   "net": -0.0428,
+   "gross_best": 0.1008
   },
   "tod": {
    "n": 12,
@@ -62,9 +62,9 @@
   },
   "orb": {
    "n": 12,
-   "gross": 0.0093,
-   "net": -0.054,
-   "gross_best": 0.1604
+   "gross": 0.0085,
+   "net": -0.0549,
+   "gross_best": 0.161
   }
  },
  "verdict": "TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)"
