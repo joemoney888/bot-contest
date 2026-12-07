@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-07 07:52 UTC)
+# Ami doctor (2026-12-07 08:14 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -8,12 +8,12 @@
 |---|---|---|---|---|
 | momentum | +0.017 | -0.048 | +0.114 | 1.0 |
 | orb | +0.002 | -0.062 | +0.160 | 1.0 |
-| swing_retest | -0.025 | -0.086 | +0.004 | 0.3 |
+| swing_retest | -0.025 | -0.086 | +0.003 | 0.3 |
 | ema_cross | -0.030 | -0.101 | +0.109 | 1.0 |
 | donchian | -0.034 | -0.073 | +0.026 | 0.3 |
 | va_continuation | -0.035 | -0.092 | +0.093 | 1.0 |
 | tod | -0.050 | -0.090 | +0.054 | 0.3 |
-| rsi_rev | -0.051 | -0.136 | +0.054 | 0.3 |
+| rsi_rev | -0.051 | -0.136 | +0.055 | 0.3 |
 | va_reversion | -0.054 | -0.189 | -0.036 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
@@ -24,7 +24,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 |---|---|---|---|---|---|
 | momentum | +0.936 | +0.931 | 32 | -0.032 | holdout not positive; holdout -0.032 R does not beat random timing (null 97.5th +0.316) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.362 R does not beat random timing (null 97.5th -0.079) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.362 R does not beat random timing (null 97.5th -0.076) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.212) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.185 R does not beat random timing (null 97.5th -0.212) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
