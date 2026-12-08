@@ -1,6 +1,6 @@
 name: research-loop
-# Research bot: collect new bars, search strategies, update the paper leaderboard. Paper only: no orders, no account. Self-chains every 30 minutes
-# (GitHub's cron is unreliable); the cron is a restart backstop. Separate from the contest bots, BF and BFG.
+# Research bot: collect new bars, search strategies, update the paper leaderboard.
+# Paper only: no orders, no account. A stop file blocks all work at job start.
 on:
   workflow_dispatch:
   schedule:
@@ -28,16 +28,16 @@ jobs:
           else
             echo "stopped=false" >> "$GITHUB_OUTPUT"
           fi
-        if: steps.stop_check.outputs.stopped != 'true'
       - uses: actions/setup-python@v5
+        if: steps.stop_check.outputs.stopped != 'true'
         with:
           python-version: "3.12"
-        if: steps.stop_check.outputs.stopped != 'true'
       - run: pip install websockets numpy pytest
         if: steps.stop_check.outputs.stopped != 'true'
       - run: python -m pytest -q research/tests
         if: steps.stop_check.outputs.stopped != 'true'
       - name: Refresh symbols (daily) and new bars
+        if: steps.stop_check.outputs.stopped != 'true'
         env:
           CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
@@ -47,29 +47,28 @@ jobs:
         run: |
           if [ -z "$(find data/symbols.json -mmin -1200 2>/dev/null)" ]; then python collect.py symbols; fi
           python collect.py bars H1
-        if: steps.stop_check.outputs.stopped != 'true'
       - name: Alpha Vantage daily context (budgeted, free tier)
+        if: steps.stop_check.outputs.stopped != 'true'
         env:
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         working-directory: research
         continue-on-error: true
         run: python av_feed.py
-        if: steps.stop_check.outputs.stopped != 'true'
       - name: "Doctor (self-check of ideas and candidates)"
+        if: steps.stop_check.outputs.stopped != 'true'
         working-directory: research
         continue-on-error: true
         run: python doctor.py
-        if: steps.stop_check.outputs.stopped != 'true'
       - name: Search (about 20 minutes)
+        if: steps.stop_check.outputs.stopped != 'true'
         working-directory: research
         run: python search.py 1200 H1
-        if: steps.stop_check.outputs.stopped != 'true'
       - name: Paper trade and leaderboard
+        if: steps.stop_check.outputs.stopped != 'true'
         working-directory: research
         run: python paper.py
-        if: steps.stop_check.outputs.stopped != 'true'
       - name: Commit
-        if: always()
+        if: always() && steps.stop_check.outputs.stopped != 'true'
         run: |
           git config user.name "research-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -80,5 +79,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ "$(cat research/STOP 2>/dev/null)" = "stop" ] && { echo stopped; exit 0; }
+          value="$(tr -d '[:space:]' < research/STOP 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)"
+          [ "$value" = "stop" ] && { echo stopped; exit 0; }
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/research-loop.yml/dispatches" -f ref=main
