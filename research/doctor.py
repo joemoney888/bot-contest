@@ -8,6 +8,7 @@ import json, os, random, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import search as se, templates as tp, backtest as bt, gate
+import freshness_gate as fg
 
 POLICY = os.path.join(se.OUT, "policy.json")
 REPORT = os.path.join(se.OUT, "doctor.md")
@@ -60,6 +61,16 @@ def run():
     U = se.load_universe("H1")
     if not U:
         print("doctor: no data"); return 1
+    fr = fg.assess("H1")
+    if not fg.all_fresh(fr):
+        os.makedirs(se.OUT, exist_ok=True)
+        lines = ["# Ami doctor", "",
+                 "**Verdict: NOT ASSESSED — data freshness is not established.**", "",
+                 fg.blocked_reason(fr), ""] + fg.describe(fr)
+        with open(REPORT, "w", encoding="utf-8") as handle:
+            handle.write("\\n".join(lines) + "\\n")
+        print(fg.blocked_reason(fr))
+        return 2
     cut = se.segments(U)
     health = template_health(U, cut)
     w = weights(health)
