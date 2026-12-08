@@ -399,3 +399,4 @@ ts_utc,label,code,detail
 2026-12-08T15:05:46Z,Claude-C-v2,ORDER_SENT,side=BUY lots=8.13 stop=79.85000 target=79.85 branch=FALLBACK
 2026-12-08T16:00:38Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.42 stop=15.35000 target=15.35 branch=FALLBACK
 2026-12-08T16:30:52Z,GLM-A-v2,TIME_EXIT,"""sent"""
+2026-12-08T20:00:38Z,Claude-B-v2,TIME_EXIT,"""sent"""
