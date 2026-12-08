@@ -65,7 +65,7 @@ def run():
                  "**Verdict: NOT ASSESSED — data freshness is not established.**", "",
                  fg.blocked_reason(fr), ""] + fg.describe(fr)
         with open(REPORT, "w", encoding="utf-8") as handle:
-            handle.write("\\n".join(lines) + "\\n")
+            handle.write("\n".join(lines) + "\n")
         print(fg.blocked_reason(fr))
         return 2
     U = se.load_universe("H1")
