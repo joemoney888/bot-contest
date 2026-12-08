@@ -394,3 +394,4 @@ ts_utc,label,code,detail
 2026-12-08T10:30:41Z,Claude-A-v2,ORDER_SENT,side=BUY lots=3.25 stop=0.00200 target=0.002 branch=FALLBACK
 2026-12-08T14:30:48Z,GLM-B-v2,ORDER_SENT,side=BUY lots=0.38 stop=16.84000 target=42.11 branch=V1_TRIGGER_atr
 2026-12-08T14:30:52Z,GLM-C-v2,TIME_EXIT,"""sent"""
+2026-12-08T14:50:32Z,ChatGPT-C-v1,FINALIZE_SKIP,
