@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-08 00:00 UTC)
+# Ami doctor (2026-12-08 00:23 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,14 +6,14 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.022 | -0.043 | +0.101 | 1.0 |
-| orb | +0.009 | -0.055 | +0.161 | 1.0 |
+| momentum | +0.022 | -0.042 | +0.101 | 1.0 |
+| orb | +0.008 | -0.056 | +0.156 | 1.0 |
 | va_continuation | -0.024 | -0.092 | +0.135 | 1.0 |
-| swing_retest | -0.025 | -0.086 | +0.006 | 0.3 |
+| swing_retest | -0.025 | -0.087 | +0.006 | 0.3 |
 | donchian | -0.028 | -0.067 | +0.009 | 0.3 |
 | ema_cross | -0.029 | -0.098 | +0.097 | 1.0 |
 | tod | -0.047 | -0.086 | +0.048 | 0.3 |
-| rsi_rev | -0.049 | -0.129 | +0.066 | 1.0 |
+| rsi_rev | -0.047 | -0.125 | +0.066 | 1.0 |
 | va_reversion | -0.062 | -0.205 | -0.036 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
@@ -24,9 +24,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 |---|---|---|---|---|---|
 | momentum | +0.970 | +0.990 | 31 | -0.092 | holdout not positive; holdout -0.092 R does not beat random timing (null 97.5th +0.243) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.340 R does not beat random timing (null 97.5th -0.138) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.010 R does not beat random timing (null 97.5th -0.094) |
-| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive; holdout -0.010 R does not beat random timing (null 97.5th -0.094) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.340 R does not beat random timing (null 97.5th -0.128) |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
+| rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | va_continuation | +0.485 | +0.607 | 14 | +0.119 | holdout too small (n=14) |
 | va_continuation | +0.485 | +0.607 | 13 | +0.218 | holdout too small (n=13) |
