@@ -17,16 +17,27 @@ import freshness
 
 
 def assess(timeframe="H1", now_ms=None):
-    with open(cl.SYMS, encoding="utf-8") as handle:
-        metadata = json.load(handle)
-    names = [s["name"] for s in cl.universe(metadata["symbols"]) if s.get("name")]
-    if not names:
-        return {"per": timeframe, "now_ms": now_ms, "by_instrument": {},
-                "groups": {s: [] for s in freshness.STATUSES}}
-    return freshness.assess_universe(
-        names, freshness.now_ms() if now_ms is None else int(now_ms),
-        timeframe, cl.read_bars
-    )
+    try:
+        with open(cl.SYMS, encoding="utf-8") as handle:
+            metadata = json.load(handle)
+        names = [s["name"] for s in cl.universe(metadata["symbols"]) if s.get("name")]
+        if not names:
+            raise ValueError("no enabled instruments with a stored quote are available")
+        return freshness.assess_universe(
+            names, freshness.now_ms() if now_ms is None else int(now_ms),
+            timeframe, cl.read_bars
+        )
+    except Exception as exc:
+        return {
+            "per": timeframe,
+            "now_ms": now_ms,
+            "by_instrument": {"__universe__": {
+                "status": "unavailable",
+                "reason": "universe freshness assessment failed: %s" % type(exc).__name__
+            }},
+            "groups": {"fresh": [], "stale": [], "unknown": [],
+                       "unavailable": ["__universe__"]}
+        }
 
 
 def all_fresh(result):
