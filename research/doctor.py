@@ -58,9 +58,6 @@ def audit(x):
 
 
 def run():
-    U = se.load_universe("H1")
-    if not U:
-        print("doctor: no data"); return 1
     fr = fg.assess("H1")
     if not fg.all_fresh(fr):
         os.makedirs(se.OUT, exist_ok=True)
@@ -71,6 +68,9 @@ def run():
             handle.write("\\n".join(lines) + "\\n")
         print(fg.blocked_reason(fr))
         return 2
+    U = se.load_universe("H1")
+    if not U:
+        print("doctor: no data"); return 1
     cut = se.segments(U)
     health = template_health(U, cut)
     w = weights(health)
