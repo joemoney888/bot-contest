@@ -19,7 +19,21 @@ def forward(U, g, since_ms):
 
 
 def main():
-    st = se.load_pop(); U = se.load_universe("H1")
+    import freshness_gate as fg
+    U = se.load_universe("H1")
+    fr = fg.assess("H1")
+    if not fg.all_fresh(fr):
+        os.makedirs(OUT, exist_ok=True)
+        lines = ["# Research bot leaderboard", "",
+                 "**NOT ASSESSED — data freshness is not established.**", "",
+                 fg.blocked_reason(fr), ""] + fg.describe(fr)
+        with open(os.path.join(OUT, "leaderboard.md"), "w", encoding="utf-8") as handle:
+            handle.write("\\n".join(lines) + "\\n")
+        with open(os.path.join(OUT, "forward_trades.csv"), "w", newline="", encoding="utf-8") as handle:
+            csv.writer(handle).writerow(["strategy", "entry_ms", "instrument", "r"])
+        print(fg.blocked_reason(fr))
+        return 2
+    st = se.load_pop()
     if not st["top"] or not U:
         print("nothing to report"); return 0
     lines = ["# Research bot leaderboard (paper only, no orders)", "",
