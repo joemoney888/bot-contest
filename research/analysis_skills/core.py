@@ -1,57 +1,13 @@
 """Pure, read-only analysis functions for Ami.
 
-Bars may be dictionaries with timestamp/time/t and OHLCV keys, or six-element rows
-(timestamp_ms, open, high, low, close, volume). Timestamps are bar OPEN times in UTC
-milliseconds. A bar closes at open + its nominal period. No forward fill, no look-ahead:
-every result is computed from bars that had closed by the stated as-of time.
-
-Nothing here is a trading signal. See README.md for limits.
+Bars may be dictionaries with timestamp/time/t and OHLCV keys, or six-element
+rows (timestamp_ms, open, high, low, close, volume). No look-ahead or fill-forward.
 """
-import copy
-import json
-import math
-import os
 from datetime import datetime, timezone
-from statistics import NormalDist
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(HERE, "config.json")
-HOUR_MS = 3600000
-DAY_MS = 86400000
-WEEK_MS = 7 * DAY_MS
-PERIOD_MS = {"M15": 900000, "H1": HOUR_MS, "D1": DAY_MS}
+import math
 
 
-# ----------------------------------------------------------------- configuration
-def _merge(base, extra):
-    for key, value in extra.items():
-        if isinstance(value, dict) and isinstance(base.get(key), dict):
-            _merge(base[key], value)
-        else:
-            base[key] = value
-    return base
-
-
-def load_config(path=None, overrides=None):
-    """Read config.json (read-only) and apply optional in-memory overrides."""
-    cfg = {}
-    target = path or CONFIG_PATH
-    if os.path.isfile(target):
-        with open(target, encoding="utf-8") as handle:
-            cfg = json.load(handle)
-    if overrides:
-        _merge(cfg, copy.deepcopy(overrides))
-    return cfg
-
-
-def _iso(ms):
-    return datetime.fromtimestamp(ms / 1000.0, timezone.utc).isoformat() if ms is not None else None
-
-
-# ----------------------------------------------------------------- bar preparation
 def _timestamp(value):
-    if isinstance(value, bool):
-        raise ValueError("bool is not a timestamp")
     if isinstance(value, (int, float)):
         return int(value)
     text = str(value).strip()
@@ -62,6 +18,239 @@ def _timestamp(value):
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return int(parsed.timestamp() * 1000)
+
+
+def _bars(data):
+    rows = []
+    for item in data or []:
+        if isinstance(item, dict):
+            t = item.get("timestamp", item.get("time", item.get("t", item.get("date"))))
+            o, h = item.get("open", item.get("o")), item.get("high", item.get("h"))
+            low, c = item.get("low", item.get("l")), item.get("close", item.get("c"))
+            v = item.get("volume", item.get("v", 0))
+        else:
+            if len(item) < 5:
+                continue
+            t, o, h, low, c = item[:5]
+            v = item[5] if len(item) > 5 else 0
+        try:
+            row = (_timestamp(t), float(o), float(h), float(low), float(c), float(v or 0))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if all(math.isfinite(x) for x in row[1:5]) and min(row[1:5]) > 0:
+            rows.append(row)
+    by_time = {r[0]: r for r in rows}
+    return [by_time[t] for t in sorted(by_time)]
+
+
+def _ema(values, period):
+    if not values:
+        return None
+    alpha = 2.0 / (period + 1.0)
+    out = float(values[0])
+    for value in values[1:]:
+        out = alpha * float(value) + (1.0 - alpha) * out
+    return out
+
+
+def _rsi(closes, period=14):
+    """Wilder RSI, seeded with the first period's simple average."""
+    if len(closes) < period + 1:
+        return None
+    changes = [b - a for a, b in zip(closes[:-1], closes[1:])]
+    gains = [max(x, 0.0) for x in changes]
+    losses = [max(-x, 0.0) for x in changes]
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+    for gain, loss in zip(gains[period:], losses[period:]):
+        avg_gain = ((period - 1) * avg_gain + gain) / period
+        avg_loss = ((period - 1) * avg_loss + loss) / period
+    if avg_loss == 0:
+        return 100.0 if avg_gain > 0 else 50.0
+    return 100.0 - 100.0 / (1.0 + avg_gain / avg_loss)
+
+
+def _atr(rows, period=14):
+    """Wilder ATR, seeded with the first period's simple average true range."""
+    if len(rows) < period + 1:
+        return None
+    true_ranges = [
+        max(cur[2] - cur[3], abs(cur[2] - prev[4]), abs(cur[3] - prev[4]))
+        for prev, cur in zip(rows[:-1], rows[1:])
+    ]
+    value = sum(true_ranges[:period]) / period
+    for tr in true_ranges[period:]:
+        value = ((period - 1) * value + tr) / period
+    return value
+
+
+def analyze_asset(instrument, bars, timeframe="H1", source="Ami local history"):
+    """Descriptive trend, momentum and volatility summary; not a trade signal."""
+    rows = _bars(bars)
+    out = {"skill":"analyze_asset","instrument":instrument,"timeframe":timeframe,
+           "source":source,"status":"completed","observations":len(rows),
+           "direction":"unavailable","metrics":{},"evidence":[],"limitations":[]}
+    if len(rows) < 60:
+        out["status"] = "insufficient_data"
+        out["limitations"].append("At least 60 valid bars are required for the baseline EMA and momentum summary.")
+        return out
+    closes = [r[4] for r in rows]
+    last = closes[-1]
+    ema20, ema50 = _ema(closes, 20), _ema(closes, 50)
+    atr14, rsi14 = _atr(rows, 14), _rsi(closes, 14)
+    ret20 = last / closes[-21] - 1.0 if closes[-21] else None
+    ret60 = last / closes[-61] - 1.0 if len(closes) >= 61 and closes[-61] else None
+    out["direction"] = "bullish" if ema20 > ema50 and last > ema20 else "bearish" if ema20 < ema50 and last < ema20 else "mixed"
+    out["timestamp_utc"] = datetime.fromtimestamp(rows[-1][0] / 1000, timezone.utc).isoformat()
+    out["metrics"] = {"last_close":last,"ema20":ema20,"ema50":ema50,"atr14":atr14,
+        "atr14_pct":atr14 / last * 100.0 if atr14 is not None else None,"rsi14":rsi14,
+        "return_20_bars_pct":ret20 * 100.0 if ret20 is not None else None,
+        "return_60_bars_pct":ret60 * 100.0 if ret60 is not None else None}
+    out["evidence"].append("EMA20 is %s EMA50 and price is %s EMA20." % (
+        "above" if ema20 > ema50 else "below" if ema20 < ema50 else "equal to",
+        "above" if last > ema20 else "below" if last < ema20 else "at"))
+    if rsi14 is not None:
+        out["evidence"].append("RSI(14) is %.1f; it is a momentum measure, not a standalone instruction." % rsi14)
+    out["limitations"] += ["No broker spread, financing, news, order-book or fundamental inputs are included.",
+        "Direction is a descriptive EMA classification, not a prediction or recommendation."]
+    return out
+
+
+def analyze_timeframes(instrument, timeframe_bars, source="Ami local history"):
+    analyses = {str(tf):analyze_asset(instrument, bars, str(tf), source)
+                for tf, bars in (timeframe_bars or {}).items()}
+    available = [x for x in analyses.values() if x["status"] == "completed"]
+    dirs = [x["direction"] for x in available]
+    if not available:
+        alignment = "unavailable"
+    elif all(x == "bullish" for x in dirs):
+        alignment = "aligned_bullish"
+    elif all(x == "bearish" for x in dirs):
+        alignment = "aligned_bearish"
+    elif len(set(dirs)) == 1:
+        alignment = "aligned_mixed"
+    else:
+        alignment = "conflicted"
+    return {"skill":"analyze_timeframes","instrument":instrument,
+        "status":"completed" if available else "insufficient_data","alignment":alignment,
+        "timeframes":analyses,"available_timeframes":len(available),
+        "limitations":["Timeframes are compared as supplied; bars are not resampled and missing candles are not inferred."]}
+
+
+def analyze_sentiment(instrument, provider_data=None):
+    """Normalise explicit external sentiment; never manufacture it from price action."""
+    out = {"skill":"analyze_sentiment","instrument":instrument,"status":"unavailable",
+        "sentiment":"unavailable","score":None,"source":None,"timestamp_utc":None,
+        "confidence":None,"limitations":[]}
+    if not isinstance(provider_data, dict):
+        out["limitations"].append("No external sentiment payload supplied; price action is not substituted for AI sentiment.")
+        return out
+    raw = provider_data.get("score", provider_data.get("sentiment_score"))
+    label = provider_data.get("sentiment", provider_data.get("label"))
+    try:
+        score = float(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        score = None
+    if score is not None and not math.isfinite(score):
+        score = None
+    if score is not None:
+        score = max(-100.0, min(100.0, score))
+        label = "bullish" if score > 15 else "bearish" if score < -15 else "neutral"
+    elif isinstance(label, str):
+        label = label.strip().lower()
+        if label not in ("bullish","bearish","neutral"):
+            label = "unavailable"
+    else:
+        label = "unavailable"
+    if score is None and label == "unavailable":
+        out["limitations"].append("Provider payload contained no recognised score or sentiment label.")
+        return out
+    out.update({"status":"completed","sentiment":label,"score":score,
+        "source":provider_data.get("source",provider_data.get("provider","unspecified external provider")),
+        "timestamp_utc":provider_data.get("timestamp_utc",provider_data.get("timestamp")),
+        "confidence":provider_data.get("confidence"),"provider_payload_id":provider_data.get("id")})
+    out["limitations"].append("External sentiment is an opinion and has not been validated as predictive.")
+    return out
+
+
+def _rank(values):
+    order = sorted(range(len(values)), key=lambda i:values[i])
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i + 1
+        while j < len(order) and values[order[j]] == values[order[i]]:
+            j += 1
+        rank = (i + 1 + j) / 2.0
+        for k in range(i, j):
+            ranks[order[k]] = rank
+        i = j
+    return ranks
+
+
+def _pearson(x, y):
+    n = len(x)
+    if n < 2:
+        return None
+    mx, my = sum(x)/n, sum(y)/n
+    dx, dy = [v-mx for v in x], [v-my for v in y]
+    denom = math.sqrt(sum(v*v for v in dx) * sum(v*v for v in dy))
+    return sum(a*b for a,b in zip(dx,dy))/denom if denom else None
+
+
+def analyze_correlations(instrument_bars, lookback=60, min_observations=20):
+    """Pairwise Pearson/Spearman correlations of exact-timestamp aligned returns."""
+    names = sorted(instrument_bars or {})
+    series = {}
+    for name in names:
+        rows = _bars(instrument_bars[name])
+        # Key returns by both endpoints: equal end timestamps alone can hide
+        # different-duration returns when one instrument has missing bars.
+        series[name] = {
+            (rows[i-1][0], rows[i][0]): rows[i][4] / rows[i-1][4] - 1.0
+            for i in range(1, len(rows)) if rows[i-1][4] > 0
+        }
+    pairs = []
+    for i, left in enumerate(names):
+        for right in names[i+1:]:
+            intervals = sorted(set(series[left]) & set(series[right]))
+            x, y = [series[left][t] for t in intervals], [series[right][t] for t in intervals]
+            if len(x) < min_observations:
+                pairs.append({"left":left,"right":right,"observations":len(x),"status":"insufficient_data",
+                    "pearson":None,"spearman":None,"rolling_pearson":None})
+                continue
+            n = min(int(lookback),len(x))
+            pairs.append({"left":left,"right":right,"observations":len(x),"status":"completed",
+                "pearson":_pearson(x,y),"spearman":_pearson(_rank(x),_rank(y)),
+                "rolling_lookback":n,"rolling_pearson":_pearson(x[-n:],y[-n:]) if n >= min_observations else None})
+    return {"skill":"analyze_correlations","status":"completed" if pairs else "insufficient_data",
+        "method":"Pearson and Spearman correlation of close-to-close returns with identical start and end timestamps",
+        "pairs":pairs,"limitations":["Correlation is not causation.",
+        "Returns with different start or end timestamps are excluded; no forward filling is used.",
+        "Rolling correlation uses recent aligned observations, not a fixed calendar duration."]}
+
+# ----------------------------------------------------------------- freshness support (read-only)
+import json as _fresh_json
+import os as _fresh_os
+
+FRESHNESS_CONFIG_PATH = _fresh_os.path.join(_fresh_os.path.dirname(_fresh_os.path.abspath(__file__)), "config.json")
+HOUR_MS = 3600000
+DAY_MS = 86400000
+WEEK_MS = 7 * DAY_MS
+PERIOD_MS = {"M15": 900000, "H1": HOUR_MS, "D1": DAY_MS}
+
+
+def load_config(path=None, overrides=None):
+    target = path or FRESHNESS_CONFIG_PATH
+    with open(target, encoding="utf-8") as handle:
+        cfg = _fresh_json.load(handle)
+    if overrides:
+        cfg.update(overrides)
+    return cfg
+
+
+def _iso(ms):
+    return datetime.fromtimestamp(ms / 1000.0, timezone.utc).isoformat() if ms is not None else None
 
 
 def _parse(item):
@@ -76,7 +265,6 @@ def _parse(item):
         t, o, h, low, c = item[:5]
         v = item[5] if len(item) > 5 else 0
     return (_timestamp(t), float(o), float(h), float(low), float(c), float(v or 0))
-
 
 def prepare_bars(data):
     """Validate, de-duplicate and sort bars. Returns (rows, quality). Nothing is silently dropped:
@@ -120,12 +308,6 @@ def prepare_bars(data):
     quality["valid_rows"] = len(rows)
     return rows, quality
 
-
-def _bars(data):
-    """Backward-compatible helper: cleaned rows only."""
-    return prepare_bars(data)[0]
-
-
 def completed_only(rows, tf, now_ms=None, as_of_ms=None):
     """Keep bars whose close (open + period) is at or before the cut-off. Returns (rows, excluded_count)."""
     period = PERIOD_MS[tf]
@@ -137,78 +319,6 @@ def completed_only(rows, tf, now_ms=None, as_of_ms=None):
         return list(rows), 0
     kept = [r for r in rows if r[0] + period <= cutoff]
     return kept, len(rows) - len(kept)
-
-
-# ----------------------------------------------------------------- indicators
-def _ema(values, period):
-    if not values:
-        return None
-    alpha = 2.0 / (period + 1.0)
-    out = float(values[0])
-    for value in values[1:]:
-        out = alpha * float(value) + (1.0 - alpha) * out
-    return out
-
-
-def _rsi(closes, period=14):
-    """Wilder RSI, seeded with the first period's simple average."""
-    if len(closes) < period + 1:
-        return None
-    changes = [b - a for a, b in zip(closes[:-1], closes[1:])]
-    gains = [max(x, 0.0) for x in changes]
-    losses = [max(-x, 0.0) for x in changes]
-    avg_gain = sum(gains[:period]) / period
-    avg_loss = sum(losses[:period]) / period
-    for gain, loss in zip(gains[period:], losses[period:]):
-        avg_gain = ((period - 1) * avg_gain + gain) / period
-        avg_loss = ((period - 1) * avg_loss + loss) / period
-    if avg_loss == 0:
-        return 100.0 if avg_gain > 0 else 50.0
-    return 100.0 - 100.0 / (1.0 + avg_gain / avg_loss)
-
-
-def _atr_series(rows, period=14):
-    """Wilder ATR after every bar from index `period` on. Returns [(bar_index, atr)]."""
-    if len(rows) < period + 1:
-        return []
-    true_ranges = [
-        max(cur[2] - cur[3], abs(cur[2] - prev[4]), abs(cur[3] - prev[4]))
-        for prev, cur in zip(rows[:-1], rows[1:])
-    ]
-    value = sum(true_ranges[:period]) / period
-    out = [(period, value)]
-    for i, tr in enumerate(true_ranges[period:], start=period + 1):
-        value = ((period - 1) * value + tr) / period
-        out.append((i, value))
-    return out
-
-
-def _atr(rows, period=14):
-    """Wilder ATR, seeded with the first period's simple average true range."""
-    series = _atr_series(rows, period)
-    return series[-1][1] if series else None
-
-
-def atr_percentile(rows, cfg=None):
-    """Percent rank of the latest ATR% among this instrument's own earlier ATR% values.
-    Uses only the supplied rows, so cut the rows to the snapshot as-of before calling."""
-    cfg = cfg or load_config()
-    spec = cfg["atr_percentile"]
-    series = _atr_series(rows, spec["atr_period"])
-    values = [atr / rows[i][4] * 100.0 for i, atr in series][spec["warmup_values_discarded"]:]
-    out = {"status": "unavailable", "percentile": None, "observations": len(values),
-           "window_start_utc": None, "window_end_utc": None,
-           "method": "share of ATR% values in the window that are <= the latest value (weak percent rank)",
-           "limitations": [spec["note"]]}
-    if len(values) < spec["min_observations"]:
-        out["reason"] = "fewer than %d ATR%% observations after warm-up" % spec["min_observations"]
-        return out
-    current = values[-1]
-    first_index = series[spec["warmup_values_discarded"]][0]
-    out.update({"status": "completed", "percentile": 100.0 * sum(1 for v in values if v <= current) / len(values),
-                "window_start_utc": _iso(rows[first_index][0]), "window_end_utc": _iso(rows[-1][0])})
-    return out
-
 
 # ----------------------------------------------------------------- trading calendar (empirical, NOT broker-verified)
 CLOSE_BASIS = "nominal_open_plus_period"      # a bar's close is assumed to be open + period; no broker session close is verified
@@ -411,429 +521,3 @@ def find_gaps(rows, tf, cfg=None, schedule="infer"):
                              for r in sorted(runs, key=lambda r: -r[2])[:5]])
     return out
 
-
-# ----------------------------------------------------------------- analyze_asset
-def horizon_label(tf, fast, slow):
-    unit = PERIOD_MS[tf]
-    if tf == "D1":
-        text = lambda n: "%d daily bars (about %.0f trading weeks)" % (n, n / 5.0)
-    else:
-        text = lambda n: "%d bars = %.2f hours of bar time" % (n, n * unit / HOUR_MS)
-    return {"fast_ema_bars": fast, "slow_ema_bars": slow, "fast_ema_span": text(fast), "slow_ema_span": text(slow),
-            "note": "Each timeframe measures a different period; directions on different timeframes are not the same horizon."}
-
-
-INDIVIDUAL_SCOPE = "individual_latest_completed_bar"
-ALIGNED_SCOPE = "aligned_to_common_as_of"
-
-
-def _analyze_rows(instrument, rows, quality, tf, source, cfg, freshness=None, gaps=None, scope=INDIVIDUAL_SCOPE, as_of_ms=None):
-    """Calculation on already-prepared, already-completed rows. `status` is the CALCULATION status only; whether the
-    data is current is `data_status` / `metrics_current`. Individual measurements use the timeframe's own latest bar."""
-    spec = cfg["trend"]
-    data_status = freshness["status"] if freshness else "not_assessed"
-    out = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "source": source, "scope": scope,
-           "status": "completed", "data_status": data_status, "metrics_current": False,
-           "observations": len(rows), "direction": "unavailable", "metrics": {}, "evidence": [], "limitations": [],
-           "horizon": horizon_label(tf, spec["fast_ema"], spec["slow_ema"]), "data_quality": quality,
-           "freshness": freshness, "gaps": gaps, "close_basis": CLOSE_BASIS, "broker_session_close_verified": False,
-           "last_bar_open_utc": _iso(rows[-1][0]) if rows else None,
-           "last_bar_nominal_close_utc": _iso(rows[-1][0] + PERIOD_MS[tf]) if rows else None,
-           "measurement_as_of_utc": _iso(rows[-1][0] + PERIOD_MS[tf]) if rows else None,
-           "requested_as_of_utc": _iso(as_of_ms) if as_of_ms is not None else None}
-    if len(rows) < spec["min_bars"]:
-        out["status"] = "insufficient_data" if rows else "unavailable"
-        out["limitations"].append("At least %d valid completed bars are required so the EMA seed no longer matters." % spec["min_bars"])
-        return out
-    closes = [r[4] for r in rows]
-    last = closes[-1]
-    ema_fast, ema_slow = _ema(closes, spec["fast_ema"]), _ema(closes, spec["slow_ema"])
-    atr14, rsi14 = _atr(rows, 14), _rsi(closes, 14)
-    out["direction"] = ("bullish" if ema_fast > ema_slow and last > ema_fast else
-                        "bearish" if ema_fast < ema_slow and last < ema_fast else "mixed")
-    out["timestamp_utc"] = out["last_bar_open_utc"]          # kept for compatibility: a bar OPEN time
-    out["metrics"] = {"last_close": last, "ema20": ema_fast, "ema50": ema_slow, "atr14": atr14,
-                      "atr14_pct": atr14 / last * 100.0, "rsi14": rsi14,
-                      "return_20_bars_pct": (last / closes[-21] - 1.0) * 100.0,
-                      "return_60_bars_pct": (last / closes[-61] - 1.0) * 100.0}
-    out["atr14_pct_percentile"] = atr_percentile(rows, cfg)
-    out["metrics_current"] = bool(scope == INDIVIDUAL_SCOPE and data_status == "fresh")
-    if scope == ALIGNED_SCOPE:
-        out["limitations"].append("These figures are cut to a common as-of for the combined verdict only. They are NOT this timeframe's latest measurements.")
-    elif data_status == "not_assessed":
-        out["limitations"].append("Freshness was not assessed (no snapshot time supplied); metrics are not confirmed current.")
-    elif data_status != "fresh":
-        out["limitations"].append("Data is %s (%s). These are the latest completed bars available, not a confirmed-current reading." % (data_status, freshness.get("reason")))
-    out["evidence"].append("EMA%d is %s EMA%d and price is %s EMA%d." % (
-        spec["fast_ema"], "above" if ema_fast > ema_slow else "below" if ema_fast < ema_slow else "equal to", spec["slow_ema"],
-        "above" if last > ema_fast else "below" if last < ema_fast else "at", spec["fast_ema"]))
-    out["evidence"].append("RSI(14) is %.1f; it is a momentum measure, not a standalone instruction." % rsi14)
-    out["limitations"] += ["No broker spread, financing, news, order-book or fundamental inputs are included.",
-                           "Direction is a descriptive EMA classification, not a prediction or recommendation.",
-                           "Bar closes are nominal (open + period); broker session closes are not verified."]
-    return out
-
-
-def analyze_asset(instrument, bars, timeframe="H1", source="Ami local history", now_ms=None, as_of_ms=None, config=None):
-    """Descriptive trend, momentum and volatility summary; not a trade signal.
-    With now_ms it uses completed bars only and assesses freshness. With as_of_ms the bars are cut back and the
-    result is labelled as a cut (never current)."""
-    cfg = config or load_config()
-    rows, quality = prepare_bars(bars)
-    supported = timeframe in PERIOD_MS
-    freshness = assess_freshness(rows, timeframe, now_ms, cfg) if (supported and now_ms is not None) else None
-    if supported:
-        rows, excluded = completed_only(rows, timeframe, now_ms=now_ms, as_of_ms=as_of_ms)
-    else:
-        excluded = 0
-    quality["incomplete_bars_excluded"] = excluded
-    gaps = find_gaps(rows, timeframe, cfg) if supported else None
-    scope = ALIGNED_SCOPE if as_of_ms is not None else INDIVIDUAL_SCOPE
-    result = _analyze_rows(instrument, rows, quality, timeframe, source, cfg, freshness, gaps, scope, as_of_ms)
-    if as_of_ms is not None:
-        result["scope"] = "cut_to_requested_as_of"
-        result["metrics_current"] = False
-    return result
-
-
-# ----------------------------------------------------------------- analyze_timeframes
-def analyze_timeframes(instrument, timeframe_bars, source="Ami local history", now_ms=None, required=None, config=None):
-    """Each timeframe keeps its OWN latest completed-bar measurements and its own as-of (`timeframes`).
-    A combined verdict is a separate step: it uses a common as-of built from completed bars (the earliest nominal
-    close among required timeframes) and is REFUSED, with reasons, unless every required timeframe is fresh and
-    computable. Aligned figures appear only in `aligned_snapshot`, and only when a verdict is produced."""
-    cfg = config or load_config()
-    frames = {str(tf).upper(): bars for tf, bars in (timeframe_bars or {}).items()}
-    required = [str(x).upper() for x in (required or frames)]
-    individual, closed_rows = {}, {}
-    for tf, bars in frames.items():
-        rows, quality = prepare_bars(bars)
-        if tf not in PERIOD_MS:
-            individual[tf] = {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "status": "unavailable",
-                              "data_status": "unavailable", "scope": INDIVIDUAL_SCOPE, "metrics_current": False,
-                              "limitations": ["Unsupported timeframe: no bar length is defined."]}
-            continue
-        freshness = assess_freshness(rows, tf, now_ms, cfg)
-        closed, excluded = completed_only(rows, tf, now_ms=now_ms)
-        quality["incomplete_bars_excluded"] = excluded
-        gaps = find_gaps(closed, tf, cfg)
-        closed_rows[tf] = (closed, quality)
-        individual[tf] = _analyze_rows(instrument, closed, quality, tf, source, cfg, freshness, gaps, INDIVIDUAL_SCOPE)
-    for tf in required:
-        individual.setdefault(tf, {"skill": "analyze_asset", "instrument": instrument, "timeframe": tf, "status": "unavailable",
-                                   "data_status": "unavailable", "scope": INDIVIDUAL_SCOPE, "metrics_current": False,
-                                   "limitations": ["No data supplied for this required timeframe."]})
-    groups = {"fresh": [], "stale": [], "unknown": [], "unavailable": []}
-    for tf, a in individual.items():
-        ds = a.get("data_status")
-        groups[ds if ds in groups else "unknown"].append(tf)
-    available = [tf for tf, a in individual.items() if a.get("direction") not in (None, "unavailable")]
-    result = {"skill": "analyze_timeframes", "instrument": instrument, "snapshot_utc": _iso(now_ms),
-              "required_timeframes": required, "timeframes": individual,
-              "timeframe_scope": "each timeframe shows its own latest completed-bar measurements and its own as-of",
-              "available_timeframes": len(available), "available_timeframe_names": available,
-              "fresh_timeframes": groups["fresh"], "stale_timeframes": groups["stale"],
-              "unknown_timeframes": groups["unknown"], "unavailable_timeframes": groups["unavailable"],
-              "horizons": {tf: a.get("horizon") for tf, a in individual.items() if a.get("horizon")},
-              "horizon_warning": "Timeframe directions describe different horizons (e.g. 20/50 bars is hours on M15 and weeks on D1).",
-              "as_of_rule": "common as-of = earliest nominal close among required timeframes; used only for the combined verdict",
-              "close_basis": CLOSE_BASIS, "aligned_snapshot": None}
-    reasons = []
-    for tf in required:
-        a = individual[tf]
-        if a["data_status"] != "fresh":
-            fr = a.get("freshness") or {}
-            reasons.append("%s is %s%s" % (tf, a["data_status"], (": " + fr["reason"]) if fr.get("reason") else ""))
-        elif a["status"] != "completed":
-            reasons.append("%s analysis is %s" % (tf, a["status"]))
-    closes = [closed_rows[tf][0][-1][0] + PERIOD_MS[tf] for tf in required if tf in closed_rows and closed_rows[tf][0]]
-    if reasons or not closes:
-        result.update(status="completed", combined_verdict_status="refused", alignment="refused",
-                      refusal_reasons=reasons or ["no usable timeframe data"], common_as_of_utc=None,
-                      directional_conflict=None,
-                      combined_verdict_note="No combined verdict and no aligned figures are given because a required timeframe is not fresh.")
-        return result
-    as_of = min(closes)
-    aligned = {}
-    for tf in required:
-        rows, quality = closed_rows[tf]
-        cut, extra = completed_only(rows, tf, as_of_ms=as_of)
-        q = dict(quality)
-        q["excluded_by_common_as_of"] = extra
-        aligned[tf] = _analyze_rows(instrument, cut, q, tf, source, cfg, individual[tf]["freshness"], None, ALIGNED_SCOPE, as_of)
-    bad = [tf for tf, a in aligned.items() if a["status"] != "completed"]
-    if bad:
-        result.update(status="completed", combined_verdict_status="refused", alignment="refused",
-                      refusal_reasons=["%s has too little history at the common as-of" % tf for tf in bad],
-                      common_as_of_utc=None, directional_conflict=None)
-        return result
-    dirs = [aligned[tf]["direction"] for tf in required]
-    bull, bear, mixed = dirs.count("bullish"), dirs.count("bearish"), dirs.count("mixed")
-    if bull and bear:
-        alignment = "conflicted"                     # only bullish versus bearish is a directional conflict
-    elif bull and not mixed:
-        alignment = "aligned_bullish"
-    elif bear and not mixed:
-        alignment = "aligned_bearish"
-    elif mixed and not bull and not bear:
-        alignment = "aligned_mixed"
-    else:
-        alignment = "partially_mixed"                # one direction plus 'mixed' timeframes; not a conflict
-    result.update(status="completed", combined_verdict_status="produced", alignment=alignment,
-                  directional_conflict=bool(bull and bear), direction_counts={"bullish": bull, "bearish": bear, "mixed": mixed},
-                  common_as_of_utc=_iso(as_of),
-                  aligned_snapshot={"scope": ALIGNED_SCOPE, "as_of_utc": _iso(as_of),
-                                    "warning": "Aligned figures for the combined verdict only. Not the latest individual measurements.",
-                                    "timeframes": {tf: {"direction": a["direction"], "last_bar_nominal_close_utc": a["last_bar_nominal_close_utc"],
-                                                        "excluded_by_common_as_of": a["data_quality"]["excluded_by_common_as_of"]}
-                                                   for tf, a in aligned.items()}})
-    return result
-
-
-# ----------------------------------------------------------------- analyze_sentiment (dormant)
-def analyze_sentiment(instrument, provider_data=None, config=None):
-    """Normalise explicit external sentiment; never manufacture it from price action.
-    Thresholds come from config.json and are UNVALIDATED. No provider is connected."""
-    spec = (config or load_config())["sentiment"]
-    out = {"skill": "analyze_sentiment", "instrument": instrument, "status": "unavailable",
-           "sentiment": "unavailable", "score": None, "source": None, "timestamp_utc": None,
-           "confidence": None, "thresholds": {"bullish_above": spec["bullish_above"], "bearish_below": spec["bearish_below"],
-                                              "score_range": [spec["score_min"], spec["score_max"]]},
-           "thresholds_validated": bool(spec.get("validated", False)), "limitations": []}
-    if not isinstance(provider_data, dict):
-        out["limitations"].append("No external sentiment payload supplied; price action is not substituted for AI sentiment.")
-        return out
-    raw = provider_data.get("score", provider_data.get("sentiment_score"))
-    label = provider_data.get("sentiment", provider_data.get("label"))
-    try:
-        score = float(raw) if raw is not None else None
-    except (TypeError, ValueError):
-        score = None
-    if score is not None and not math.isfinite(score):
-        score = None
-    if score is not None:
-        score = max(spec["score_min"], min(spec["score_max"], score))
-        label = ("bullish" if score > spec["bullish_above"] else "bearish" if score < spec["bearish_below"] else "neutral")
-    elif isinstance(label, str):
-        label = label.strip().lower()
-        if label not in ("bullish", "bearish", "neutral"):
-            label = "unavailable"
-    else:
-        label = "unavailable"
-    if score is None and label == "unavailable":
-        out["limitations"].append("Provider payload contained no recognised score or sentiment label.")
-        return out
-    out.update({"status": "completed", "sentiment": label, "score": score,
-                "source": provider_data.get("source", provider_data.get("provider", "unspecified external provider")),
-                "timestamp_utc": provider_data.get("timestamp_utc", provider_data.get("timestamp")),
-                "confidence": provider_data.get("confidence"), "provider_payload_id": provider_data.get("id")})
-    out["limitations"] += ["External sentiment is an opinion and has not been validated as predictive.",
-                           "Thresholds and score scale are unvalidated placeholders from config.json.",
-                           "Provider timestamp freshness and look-ahead are not checked here."]
-    return out
-
-
-# ----------------------------------------------------------------- analyze_correlations
-def _rank(values):
-    order = sorted(range(len(values)), key=lambda i: values[i])
-    ranks = [0.0] * len(values)
-    i = 0
-    while i < len(order):
-        j = i + 1
-        while j < len(order) and values[order[j]] == values[order[i]]:
-            j += 1
-        rank = (i + 1 + j) / 2.0
-        for k in range(i, j):
-            ranks[order[k]] = rank
-        i = j
-    return ranks
-
-
-def _pearson(x, y):
-    n = len(x)
-    if n < 2:
-        return None
-    mx, my = sum(x) / n, sum(y) / n
-    dx, dy = [v - mx for v in x], [v - my for v in y]
-    denom = math.sqrt(sum(v * v for v in dx) * sum(v * v for v in dy))
-    return sum(a * b for a, b in zip(dx, dy)) / denom if denom else None
-
-
-def _acf(values, lag):
-    n = len(values)
-    mean = sum(values) / n
-    var = sum((v - mean) ** 2 for v in values)
-    if var == 0 or lag >= n:
-        return 0.0
-    return sum((values[i] - mean) * (values[i + lag] - mean) for i in range(n - lag)) / var
-
-
-def effective_sample_size(x, y, lags=10):
-    """Bartlett-type n_eff = n / (1 + 2 * sum_k acf_x(k) * acf_y(k)), clamped to [1, n].
-    Treats consecutive aligned returns as adjacent. Does not model volatility clustering."""
-    n = len(x)
-    if n < 3:
-        return float(n)
-    total = sum(_acf(x, k) * _acf(y, k) for k in range(1, min(lags, n - 1) + 1))
-    return max(1.0, min(float(n), n / max(1e-9, 1.0 + 2.0 * total)))
-
-
-def fisher_ci(r, n_eff, confidence=0.95):
-    """Fisher z confidence interval for a Pearson correlation. None when n_eff <= 3 or r is unusable.
-    EXPLORATORY: it assumes the (effective) observations are close to independent."""
-    if r is None or n_eff is None or n_eff <= 3 or abs(r) >= 1.0:
-        return None
-    z = NormalDist().inv_cdf(0.5 + confidence / 2.0)
-    centre, half = math.atanh(r), z / math.sqrt(n_eff - 3.0)
-    return [math.tanh(centre - half), math.tanh(centre + half)]
-
-
-def block_bootstrap_ci(x, y, block, resamples, confidence=0.95, seed=12345):
-    """Moving-block bootstrap percentile interval for Pearson correlation. Resamples paired blocks so that
-    short-range serial dependence and volatility clustering inside a block are kept. Deterministic for a seed.
-    Slower than Fisher; off by default (config correlation.bootstrap_resamples = 0)."""
-    import random
-    n = len(x)
-    if n < 2 * block or resamples < 50:
-        return None
-    rng = random.Random(seed)
-    starts = n - block + 1
-    draws = []
-    per = -(-n // block)
-    for _ in range(resamples):
-        xs, ys = [], []
-        for _ in range(per):
-            s0 = rng.randrange(starts)
-            xs.extend(x[s0:s0 + block])
-            ys.extend(y[s0:s0 + block])
-        r = _pearson(xs[:n], ys[:n])
-        if r is not None:
-            draws.append(r)
-    if len(draws) < 50:
-        return None
-    draws.sort()
-    lo = draws[int(((1 - confidence) / 2.0) * len(draws))]
-    hi = draws[min(len(draws) - 1, int((1 - (1 - confidence) / 2.0) * len(draws)))]
-    return [lo, hi]
-
-
-def _reliability(n, n_eff, spec):
-    warnings = []
-    if n < spec["min_observations"]:
-        warnings.append("fewer than %d aligned observations: insufficient" % spec["min_observations"])
-        level = "insufficient"
-    elif n_eff < spec["reliable_observations"]:
-        warnings.append("effective sample %.0f is below %d: treat as low reliability" % (n_eff, spec["reliable_observations"]))
-        level = "low"
-    else:
-        level = "adequate"
-    if n >= 3 and n_eff < 0.7 * n:
-        warnings.append("autocorrelation cuts the effective sample to %.0f of %d observations" % (n_eff, n))
-    return level, warnings
-
-
-FISHER_LIMITATION = ("Fisher interval with a Bartlett effective sample size. Exploratory: it does not model volatility clustering "
-                     "and is probably too narrow for real return data. A moving-block bootstrap is the recommended check "
-                     "(config correlation.bootstrap_resamples).")
-
-
-def analyze_correlations(instrument_bars, lookback=None, min_observations=None, timeframe="H1", now_ms=None,
-                         as_of_ms=None, config=None):
-    """Descriptive pairwise correlations of exact-interval aligned returns, using each instrument's latest valid bars of
-    THIS timeframe only (independent of any other timeframe's freshness). Not a signal, not a diversification test.
-    Instruments whose data is not fresh are excluded and listed. Rolling values are exploratory only."""
-    cfg = config or load_config()
-    spec = dict(cfg["correlation"])
-    if min_observations is not None:
-        spec["min_observations"] = min_observations
-    if lookback is not None:
-        spec["rolling_window"] = lookback
-    period = PERIOD_MS.get(timeframe)
-    names = sorted(instrument_bars or {})
-    excluded, prepared, last_close = {}, {}, {}
-    for name in names:
-        rows, quality = prepare_bars(instrument_bars[name])
-        if period is not None and now_ms is not None:
-            fr = assess_freshness(rows, timeframe, now_ms, cfg)
-            if fr["status"] != "fresh":
-                excluded[name] = "%s: %s" % (fr["status"], fr["reason"])
-                continue
-        if period is not None:
-            rows, _ = completed_only(rows, timeframe, now_ms=now_ms)
-        prepared[name] = rows
-        if rows:
-            last_close[name] = _iso(rows[-1][0] + (period or 0))
-    step = period
-    ends = [r[-1][0] + (step or 0) for r in prepared.values() if r]
-    as_of = as_of_ms if as_of_ms is not None else (min(ends) if ends else None)
-    series = {}
-    for name, rows in prepared.items():
-        if as_of is not None and step is not None:
-            rows = [r for r in rows if r[0] + step <= as_of]
-        # Key returns by both endpoints: equal end timestamps alone can hide different-duration returns.
-        series[name] = {(rows[i - 1][0], rows[i][0]): rows[i][4] / rows[i - 1][4] - 1.0
-                        for i in range(1, len(rows)) if rows[i - 1][4] > 0}
-    used = sorted(series)
-    n_pairs = len(used) * (len(used) - 1) // 2
-    bonf_level = 1.0 - 0.05 / n_pairs if n_pairs else None
-    z_adj = NormalDist().inv_cdf(1 - (0.05 / n_pairs) / 2.0) if n_pairs else None
-    block = spec.get("bootstrap_block", {}).get(timeframe, 24)
-    pairs = []
-    for i, left in enumerate(used):
-        for right in used[i + 1:]:
-            intervals = sorted(set(series[left]) & set(series[right]))
-            x, y = [series[left][t] for t in intervals], [series[right][t] for t in intervals]
-            base = {"left": left, "right": right, "observations": len(x)}
-            if len(x) < spec["min_observations"]:
-                pairs.append(dict(base, status="insufficient_data", reliability="insufficient", pearson=None, spearman=None,
-                                  effective_observations=None, ci=None, ci_bonferroni=None, ci_block_bootstrap=None,
-                                  warnings=["fewer than %d aligned observations" % spec["min_observations"]],
-                                  exploratory_rolling=None))
-                continue
-            r = _pearson(x, y)
-            n_eff = effective_sample_size(x, y, spec["acf_lags"])
-            level, warnings = _reliability(len(x), n_eff, spec)
-            ci = fisher_ci(r, n_eff, spec["confidence"])
-            ci_obj = {"method": "fisher_z_effective_n", "level": spec["confidence"], "interval": ci, "status": "exploratory",
-                      "limitation": FISHER_LIMITATION} if ci else None
-            bonf = None
-            if r is not None and n_eff > 3 and z_adj and abs(r) < 1:
-                half = z_adj / math.sqrt(n_eff - 3.0)
-                bonf = {"method": "fisher_z_effective_n_bonferroni", "level": bonf_level, "pairs_tested": n_pairs,
-                        "interval": [math.tanh(math.atanh(r) - half), math.tanh(math.atanh(r) + half)], "status": "exploratory"}
-            boot = None
-            if spec.get("bootstrap_resamples", 0) >= 50:
-                interval = block_bootstrap_ci(x, y, block, int(spec["bootstrap_resamples"]), spec["confidence"])
-                if interval:
-                    boot = {"method": "moving_block_bootstrap", "level": spec["confidence"], "interval": interval,
-                            "block_length": block, "resamples": int(spec["bootstrap_resamples"])}
-            n_roll = min(int(spec["rolling_window"]), len(x))
-            rolling = None
-            if n_roll >= spec["min_observations"]:
-                rr = _pearson(x[-n_roll:], y[-n_roll:])
-                rolling = {"label": "EXPLORATORY: short-window value, not a signal; expect large noise",
-                           "observations": n_roll, "pearson": rr,
-                           "ci_naive": fisher_ci(rr, float(n_roll), spec["confidence"]),
-                           "window_start_utc": _iso(intervals[-n_roll][0]), "window_end_utc": _iso(intervals[-1][1]),
-                           "span_hours": round((intervals[-1][1] - intervals[-n_roll][0]) / HOUR_MS, 1)}
-            pairs.append(dict(base, status="completed", reliability=level, pearson=r,
-                              spearman=_pearson(_rank(x), _rank(y)), effective_observations=round(n_eff, 1),
-                              ci=ci_obj, ci_bonferroni=bonf, ci_block_bootstrap=boot, warnings=warnings,
-                              first_return_start_utc=_iso(intervals[0][0]), last_return_end_utc=_iso(intervals[-1][1]),
-                              exploratory_rolling=rolling))
-    status = "completed" if any(p["status"] == "completed" for p in pairs) else "insufficient_data"
-    return {"skill": "analyze_correlations", "status": status, "timeframe": timeframe, "scope": "aligned_%s_returns" % timeframe,
-            "scope_note": "Aligned to the earliest latest-close among the included instruments. Independent of other timeframes' freshness.",
-            "as_of_utc": _iso(as_of), "snapshot_utc": _iso(now_ms), "instruments_used": used,
-            "instrument_last_close_utc": last_close, "instruments_excluded": excluded, "pairs_tested": n_pairs,
-            "bonferroni_level": bonf_level, "bonferroni_alpha": (0.05 / n_pairs) if n_pairs else None,
-            "close_basis": CLOSE_BASIS,
-            "method": "Pearson (Fisher interval, exploratory) and Spearman correlation of close-to-close returns with identical start and end timestamps",
-            "pairs": pairs,
-            "limitations": ["Correlation is not causation and is not a test of diversification or of a trading opportunity.",
-                            "Returns with different start or end timestamps are excluded; no forward filling is used.",
-                            FISHER_LIMITATION,
-                            "%d pairs are examined at once; some large values are expected by chance. The Bonferroni interval has a stated level of %s." % (
-                                n_pairs, ("%.4f" % bonf_level) if bonf_level else "n/a"),
-                            "Rolling values use the latest aligned observations, not a fixed calendar span, and are exploratory only.",
-                            "Correlations must not be used to rank strategies, select candidates or change paper trading."]}
