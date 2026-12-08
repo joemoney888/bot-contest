@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-08 03:45 UTC)
+# Ami doctor (2026-12-08 04:08 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,15 +6,15 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.021 | -0.043 | +0.099 | 1.0 |
-| orb | +0.007 | -0.056 | +0.150 | 1.0 |
+| momentum | +0.021 | -0.044 | +0.099 | 1.0 |
+| orb | +0.007 | -0.057 | +0.149 | 1.0 |
 | va_continuation | -0.024 | -0.092 | +0.135 | 1.0 |
-| swing_retest | -0.025 | -0.087 | +0.006 | 0.3 |
-| donchian | -0.027 | -0.066 | +0.008 | 0.3 |
+| swing_retest | -0.025 | -0.086 | +0.006 | 0.3 |
+| donchian | -0.027 | -0.066 | +0.007 | 0.3 |
 | ema_cross | -0.029 | -0.097 | +0.097 | 1.0 |
+| rsi_rev | -0.045 | -0.121 | +0.066 | 1.0 |
 | tod | -0.047 | -0.087 | +0.048 | 0.3 |
-| rsi_rev | -0.048 | -0.126 | +0.066 | 1.0 |
-| va_reversion | -0.062 | -0.205 | -0.036 | 0.3 |
+| va_reversion | -0.062 | -0.205 | -0.035 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
 
@@ -22,9 +22,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.970 | +0.990 | 31 | -0.092 | holdout not positive; holdout -0.092 R does not beat random timing (null 97.5th +0.240) |
+| momentum | +0.970 | +0.990 | 31 | -0.092 | holdout not positive; holdout -0.092 R does not beat random timing (null 97.5th +0.251) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.340 R does not beat random timing (null 97.5th -0.128) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.340 R does not beat random timing (null 97.5th -0.138) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
