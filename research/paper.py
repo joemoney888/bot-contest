@@ -27,7 +27,7 @@ def main():
                  "**NOT ASSESSED — data freshness is not established.**", "",
                  fg.blocked_reason(fr), ""] + fg.describe(fr)
         with open(os.path.join(OUT, "leaderboard.md"), "w", encoding="utf-8") as handle:
-            handle.write("\\n".join(lines) + "\\n")
+            handle.write("\n".join(lines) + "\n")
         with open(os.path.join(OUT, "forward_trades.csv"), "w", newline="", encoding="utf-8") as handle:
             csv.writer(handle).writerow(["strategy", "entry_ms", "instrument", "r"])
         print(fg.blocked_reason(fr))
