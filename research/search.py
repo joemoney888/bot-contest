@@ -130,9 +130,6 @@ def load_pop():
 def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
     import freshness_gate as fg
     random.seed(seed)
-    U = load_universe(per)
-    if not U:
-        print("no data"); return 1
     fr = fg.assess(per)
     if not fg.all_fresh(fr):
         os.makedirs(OUT, exist_ok=True)
@@ -140,6 +137,9 @@ def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
             handle.write("# Search NOT ASSESSED\\n\\n" + fg.blocked_reason(fr) + "\\n\\n" + "\\n".join(fg.describe(fr)) + "\\n")
         print(fg.blocked_reason(fr))
         return 2
+    U = load_universe(per)
+    if not U:
+        print("no data"); return 1
     cut = segments(U); st = load_pop(); seen = set(st["seen"]); t_end = time.time() + budget_s
     window = [int(min(d["t"][0] for d in U.values())), int(max(d["t"][-1] for d in U.values()))]
     while time.time() < t_end:
