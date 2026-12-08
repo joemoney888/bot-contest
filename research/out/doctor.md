@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-08 09:45 UTC)
+# Ami doctor (2026-12-08 10:07 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -9,12 +9,12 @@
 | momentum | +0.021 | -0.043 | +0.099 | 1.0 |
 | orb | +0.007 | -0.057 | +0.149 | 1.0 |
 | va_continuation | -0.023 | -0.091 | +0.135 | 1.0 |
-| swing_retest | -0.024 | -0.086 | +0.007 | 0.3 |
-| donchian | -0.026 | -0.065 | +0.005 | 0.3 |
+| swing_retest | -0.025 | -0.086 | +0.007 | 0.3 |
+| donchian | -0.027 | -0.065 | +0.005 | 0.3 |
 | ema_cross | -0.029 | -0.098 | +0.097 | 1.0 |
-| rsi_rev | -0.040 | -0.114 | +0.065 | 1.0 |
+| rsi_rev | -0.039 | -0.112 | +0.065 | 1.0 |
 | tod | -0.047 | -0.087 | +0.048 | 0.3 |
-| va_reversion | -0.062 | -0.206 | -0.037 | 0.3 |
+| va_reversion | -0.061 | -0.205 | -0.035 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
 
@@ -22,9 +22,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.970 | +0.991 | 32 | -0.093 | holdout not positive; holdout -0.064 R does not beat random timing (null 97.5th +0.275) |
+| momentum | +0.970 | +0.991 | 32 | -0.093 | holdout not positive; holdout -0.066 R does not beat random timing (null 97.5th +0.273) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.311 R does not beat random timing (null 97.5th -0.144) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.312 R does not beat random timing (null 97.5th -0.145) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
@@ -38,7 +38,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |
 |---|---|---|---|---|---|---|---|---|
 | momentum | 119 | 75 | +0.699 | +0.525 | 53% | 59% | 19.2 | 17.2 |
-| momentum | 119 | 69 | +0.695 | +0.577 | 53% | 50% | 15.7 | 15.7 |
+| momentum | 119 | 69 | +0.694 | +0.577 | 53% | 50% | 15.7 | 15.7 |
 | momentum | 116 | 74 | +0.514 | +0.653 | 47% | 45% | 17.8 | 12.5 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
