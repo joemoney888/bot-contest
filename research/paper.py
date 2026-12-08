@@ -20,7 +20,6 @@ def forward(U, g, since_ms):
 
 def main():
     import freshness_gate as fg
-    U = se.load_universe("H1")
     fr = fg.assess("H1")
     if not fg.all_fresh(fr):
         os.makedirs(OUT, exist_ok=True)
@@ -33,6 +32,7 @@ def main():
             csv.writer(handle).writerow(["strategy", "entry_ms", "instrument", "r"])
         print(fg.blocked_reason(fr))
         return 2
+    U = se.load_universe("H1")
     st = se.load_pop()
     if not st["top"] or not U:
         print("nothing to report"); return 0
