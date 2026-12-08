@@ -134,7 +134,7 @@ def run(budget_s=600, per="H1", seed=None, pop_k=30, per_gen=40):
     if not fg.all_fresh(fr):
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, "search_status.md"), "w", encoding="utf-8") as handle:
-            handle.write("# Search NOT ASSESSED\\n\\n" + fg.blocked_reason(fr) + "\\n\\n" + "\\n".join(fg.describe(fr)) + "\\n")
+            handle.write("# Search NOT ASSESSED\n\n" + fg.blocked_reason(fr) + "\n\n" + "\n".join(fg.describe(fr)) + "\n")
         print(fg.blocked_reason(fr))
         return 2
     U = load_universe(per)
