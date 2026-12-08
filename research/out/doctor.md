@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-08 04:52 UTC)
+# Ami doctor (2026-12-08 05:15 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,13 +6,13 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.021 | -0.044 | +0.099 | 1.0 |
+| momentum | +0.021 | -0.043 | +0.099 | 1.0 |
 | orb | +0.007 | -0.057 | +0.149 | 1.0 |
 | va_continuation | -0.024 | -0.092 | +0.135 | 1.0 |
-| swing_retest | -0.025 | -0.086 | +0.006 | 0.3 |
-| donchian | -0.027 | -0.066 | +0.007 | 0.3 |
-| ema_cross | -0.029 | -0.097 | +0.097 | 1.0 |
-| rsi_rev | -0.045 | -0.121 | +0.066 | 1.0 |
+| swing_retest | -0.025 | -0.086 | +0.007 | 0.3 |
+| donchian | -0.027 | -0.066 | +0.005 | 0.3 |
+| ema_cross | -0.029 | -0.098 | +0.097 | 1.0 |
+| rsi_rev | -0.046 | -0.122 | +0.066 | 1.0 |
 | tod | -0.047 | -0.087 | +0.048 | 0.3 |
 | va_reversion | -0.062 | -0.205 | -0.035 | 0.3 |
 
