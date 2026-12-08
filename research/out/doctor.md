@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-08 11:59 UTC)
+# Ami doctor (2026-12-08 12:21 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -22,9 +22,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.970 | +0.991 | 32 | -0.093 | holdout not positive; holdout -0.084 R does not beat random timing (null 97.5th +0.265) |
+| momentum | +0.970 | +0.991 | 32 | -0.093 | holdout not positive; holdout -0.061 R does not beat random timing (null 97.5th +0.280) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.326 R does not beat random timing (null 97.5th -0.155) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.309 R does not beat random timing (null 97.5th -0.142) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
@@ -37,9 +37,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | shadow trades | ON % of time | mean R ungated | mean R gated | days >= 0R ungated | days >= 0R gated | max DD ungated | max DD gated |
 |---|---|---|---|---|---|---|---|---|
-| momentum | 119 | 75 | +0.694 | +0.525 | 53% | 59% | 19.2 | 17.2 |
-| momentum | 119 | 69 | +0.690 | +0.577 | 53% | 50% | 15.7 | 15.7 |
-| momentum | 116 | 74 | +0.510 | +0.653 | 47% | 45% | 17.8 | 12.5 |
+| momentum | 119 | 75 | +0.700 | +0.525 | 53% | 59% | 19.2 | 17.2 |
+| momentum | 119 | 69 | +0.695 | +0.577 | 53% | 50% | 15.7 | 15.7 |
+| momentum | 116 | 74 | +0.515 | +0.653 | 47% | 45% | 17.8 | 12.5 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
 | rsi_rev | 203 | 43 | +0.113 | +0.593 | 58% | 65% | 83.8 | 11.7 |
 
