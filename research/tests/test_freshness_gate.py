@@ -36,7 +36,7 @@ class FreshnessGateTests(unittest.TestCase):
         import search
         with tempfile.TemporaryDirectory() as out:
             with mock.patch.object(search, "OUT", out), \
-                 mock.patch.object(freshness_gate, "assess", return_value={"by_instrument": {"X": {"status": "stale"}}}), \
+                 mock.patch.object(freshness_gate, "assess", return_value={"per": "H1", "by_instrument": {"X": {"status": "stale"}}, "groups": {"fresh": [], "stale": ["X"], "unknown": [], "unavailable": []}}), \
                  mock.patch.object(freshness_gate, "all_fresh", return_value=False), \
                  mock.patch.object(search, "load_universe") as load:
                 self.assertEqual(search.run(budget_s=0), 2)
@@ -50,7 +50,7 @@ class FreshnessGateTests(unittest.TestCase):
             report = os.path.join(out, "doctor.md")
             with mock.patch.object(doctor.se, "OUT", out), \
                  mock.patch.object(doctor, "REPORT", report), \
-                 mock.patch.object(freshness_gate, "assess", return_value={"by_instrument": {"X": {"status": "unknown"}}}), \
+                 mock.patch.object(freshness_gate, "assess", return_value={"per": "H1", "by_instrument": {"X": {"status": "unknown"}}, "groups": {"fresh": [], "stale": [], "unknown": ["X"], "unavailable": []}}), \
                  mock.patch.object(freshness_gate, "all_fresh", return_value=False), \
                  mock.patch.object(doctor.se, "load_universe") as load:
                 self.assertEqual(doctor.run(), 2)
@@ -64,7 +64,7 @@ class FreshnessGateTests(unittest.TestCase):
         import paper
         with tempfile.TemporaryDirectory() as out:
             with mock.patch.object(paper, "OUT", out), \
-                 mock.patch.object(freshness_gate, "assess", return_value={"by_instrument": {"X": {"status": "unavailable"}}}), \
+                 mock.patch.object(freshness_gate, "assess", return_value={"per": "H1", "by_instrument": {"X": {"status": "unavailable"}}, "groups": {"fresh": [], "stale": [], "unknown": [], "unavailable": ["X"]}}), \
                  mock.patch.object(freshness_gate, "all_fresh", return_value=False), \
                  mock.patch.object(paper.se, "load_universe") as load:
                 self.assertEqual(paper.main(), 2)
