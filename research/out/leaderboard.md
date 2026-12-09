@@ -1,7 +1,7 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-09 05:06 UTC. Generation 98674, 2638639 strategies tested over 90 instruments. 
-Multiple-testing note: with 2638639 candidates tried, a single in-sample result needs |t| of about 5.4 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-09 05:28 UTC. Generation 99155, 2651390 strategies tested over 90 instruments. 
+Multiple-testing note: with 2651390 candidates tried, a single in-sample result needs |t| of about 5.4 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
@@ -15,6 +15,6 @@ Multiple-testing note: with 2638639 candidates tried, a single in-sample result 
 | 8 | va_continuation {"look": 18, "k_out": 4, "tol": 0.31, "vz": 1.827, "rmin": 1.372, "buf": 1.173, "h0": 9, "span": 5, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 44 / +0.485 | 20 / +0.607 | 14 / +0.119 | 1 / -1.178 | -1.18 |
 | 9 | va_continuation {"look": 18, "k_out": 4, "tol": 0.31, "vz": 1.827, "rmin": 1.372, "buf": 1.173, "h0": 10, "span": 4, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 44 / +0.485 | 20 / +0.607 | 13 / +0.218 | 1 / -1.178 | -1.18 |
 | 10 | va_continuation {"look": 18, "k_out": 4, "tol": 0.31, "vz": 1.827, "rmin": 1.372, "buf": 1.173, "h0": 11, "span": 3, "k_atr": 2.262, "tgt": 0.0, "hold": 22, "fade": 0, "htf": 1, "htf_w": 4, "be_at": 0.7, "trail": 0.481} | 44 / +0.485 | 20 / +0.607 | 13 / +0.218 | 1 / -1.178 | -1.18 |
-| 11 | tod {"hour": 21, "trend": 11, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.503} | 329 / +0.489 | 161 / +0.483 | 175 / -0.219 | 46 / -0.503 | -23.15 |
+| 11 | tod {"hour": 21, "trend": 11, "k_atr": 0.8, "tgt": 3.685, "hold": 8, "fade": 1, "htf": 1, "htf_w": 4, "be_at": 0.893, "trail": 1.503} | 329 / +0.489 | 161 / +0.483 | 175 / -0.219 | 46 / -0.504 | -23.18 |
 
 Costs: each round trip pays the instrument's spread x1.5; swap ignored. 'R' = profit in units of the stop distance.
