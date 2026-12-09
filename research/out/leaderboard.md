@@ -1,14 +1,14 @@
 # Research bot leaderboard (paper only, no orders)
 
-Updated 2026-12-09 09:12 UTC. Generation 102621, 2744057 strategies tested over 90 instruments. 
-Multiple-testing note: with 2744057 candidates tried, a single in-sample result needs |t| of about 5.4 before it means anything; only the forward columns are clean evidence.
+Updated 2026-12-09 09:35 UTC. Generation 102889, 2751381 strategies tested over 90 instruments. 
+Multiple-testing note: with 2751381 candidates tried, a single in-sample result needs |t| of about 5.4 before it means anything; only the forward columns are clean evidence.
 
 | # | Strategy | Train n/mean R | Val n/mean R | Holdout n/mean R | Forward n/mean R | Forward total R |
 |--|--|--|--|--|--|--|
-| 1 | CHAMPION momentum {"n": 30, "thr": 6.0, "k_atr": 1.969, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.89} | 45 / +0.873 | 41 / +0.912 | 32 / +0.167 | 1 / -1.107 | -1.11 |
-| 2 | momentum {"n": 32, "thr": 6.0, "k_atr": 1.511, "tgt": 3.959, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.143, "trail": 2.337} | 48 / +0.971 | 39 / +0.992 | 32 / -0.061 | 0 / +0.000 | +0.00 |
-| 3 | momentum {"n": 30, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.887} | 45 / +0.874 | 41 / +0.912 | 32 / +0.168 | 1 / -1.107 | -1.11 |
-| 4 | momentum {"n": 31, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 41, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.0, "trail": 1.749} | 41 / +0.849 | 42 / +0.852 | 32 / -0.361 | 2 / -0.672 | -1.34 |
+| 1 | CHAMPION momentum {"n": 30, "thr": 6.0, "k_atr": 1.969, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.89} | 45 / +0.873 | 41 / +0.912 | 32 / +0.167 | 2 / -0.477 | -0.96 |
+| 2 | momentum {"n": 32, "thr": 6.0, "k_atr": 1.511, "tgt": 3.959, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.143, "trail": 2.337} | 48 / +0.971 | 39 / +0.992 | 32 / -0.061 | 1 / +0.198 | +0.20 |
+| 3 | momentum {"n": 30, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 60, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.171, "trail": 1.887} | 45 / +0.874 | 41 / +0.912 | 32 / +0.168 | 2 / -0.477 | -0.96 |
+| 4 | momentum {"n": 31, "thr": 6.0, "k_atr": 1.968, "tgt": 4.0, "hold": 41, "fade": 1, "htf": 1, "htf_w": 2, "be_at": 0.0, "trail": 1.749} | 41 / +0.849 | 42 / +0.852 | 32 / -0.361 | 2 / -0.603 | -1.21 |
 | 5 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 4, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 6 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 3, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
 | 7 | rsi_rev {"n": 29, "lo": 27.532, "k_atr": 0.99, "tgt": 3.993, "hold": 30, "fade": 0, "htf": 0, "htf_w": 2, "be_at": 0.25, "trail": 2.741} | 64 / +0.505 | 42 / +0.529 | 97 / -0.326 | 0 / +0.000 | +0.00 |
