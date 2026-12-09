@@ -33,3 +33,5 @@ jobs:
         run: python -m pytest -q research/tests
 # Re-run isolated tests after synchronising with main.
 # Trigger isolated post-sync verification.
+
+# Re-run after synchronising with the latest main branch.
