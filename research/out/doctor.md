@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-09 06:59 UTC)
+# Ami doctor (2026-12-09 07:22 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -6,14 +6,14 @@
 
 | template | gross R/trade | net R/trade | best gross | search weight |
 |---|---|---|---|---|
-| momentum | +0.021 | -0.043 | +0.094 | 1.0 |
-| orb | +0.007 | -0.058 | +0.149 | 1.0 |
+| momentum | +0.020 | -0.044 | +0.094 | 1.0 |
+| orb | +0.006 | -0.059 | +0.148 | 1.0 |
 | swing_retest | -0.025 | -0.086 | +0.009 | 0.3 |
 | va_continuation | -0.027 | -0.094 | +0.120 | 1.0 |
-| donchian | -0.028 | -0.069 | +0.008 | 0.3 |
+| donchian | -0.028 | -0.069 | +0.007 | 0.3 |
 | ema_cross | -0.030 | -0.099 | +0.094 | 1.0 |
-| rsi_rev | -0.047 | -0.127 | +0.062 | 1.0 |
-| tod | -0.049 | -0.089 | +0.048 | 0.3 |
+| rsi_rev | -0.048 | -0.129 | +0.061 | 1.0 |
+| tod | -0.049 | -0.088 | +0.048 | 0.3 |
 | va_reversion | -0.070 | -0.211 | -0.036 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
@@ -22,9 +22,9 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.971 | +0.992 | 32 | -0.061 | holdout not positive; holdout -0.124 R does not beat random timing (null 97.5th +0.249) |
+| momentum | +0.971 | +0.992 | 32 | -0.061 | holdout not positive; holdout -0.124 R does not beat random timing (null 97.5th +0.190) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
-| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.324 R does not beat random timing (null 97.5th -0.147) |
+| momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.324 R does not beat random timing (null 97.5th -0.113) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
