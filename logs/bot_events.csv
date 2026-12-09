@@ -405,3 +405,4 @@ ts_utc,label,code,detail
 2026-12-09T07:45:34Z,ChatGPT-A-v1,ORDER_SENT,side=BUY lots=3.25 stop=0.00200 target=0.003 branch=floor
 2026-12-09T10:15:36Z,Claude-A-v2,ORDER_SENT,side=SELL lots=3.25 stop=0.00200 target=0.00224 branch=
 2026-12-09T11:15:56Z,GLM-A-v2,ORDER_SENT,side=SELL lots=2.60 stop=0.00250 target=0.005 branch=V1_TRIGGER_atr
+2026-12-09T12:00:32Z,ChatGPT-A-v1,TIME_EXIT,"""sent"""
