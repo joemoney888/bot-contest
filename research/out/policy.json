@@ -1,5 +1,5 @@
 {
- "made": "2026-12-09T10:45:25Z",
+ "made": "2026-12-09T11:08:12Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -27,7 +27,7 @@
   "swing_retest": {
    "n": 12,
    "gross": -0.0246,
-   "net": -0.0855,
+   "net": -0.0854,
    "gross_best": 0.0089
   },
   "donchian": {
