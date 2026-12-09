@@ -1,5 +1,5 @@
 {
- "made": "2026-12-09T09:59:46Z",
+ "made": "2026-12-09T10:22:33Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -62,7 +62,7 @@
   },
   "orb": {
    "n": 12,
-   "gross": 0.0064,
+   "gross": 0.0063,
    "net": -0.0585,
    "gross_best": 0.1476
   }
