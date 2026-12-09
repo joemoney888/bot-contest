@@ -1,5 +1,5 @@
 {
- "made": "2026-12-09T20:54:52Z",
+ "made": "2026-12-09T21:17:14Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -51,7 +51,7 @@
   "momentum": {
    "n": 12,
    "gross": 0.0197,
-   "net": -0.0441,
+   "net": -0.0442,
    "gross_best": 0.0939
   },
   "tod": {
