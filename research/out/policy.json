@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T19:49:30Z",
+ "made": "2026-12-10T20:11:36Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -38,7 +38,7 @@
   },
   "ema_cross": {
    "n": 12,
-   "gross": -0.0299,
+   "gross": -0.0298,
    "net": -0.0993,
    "gross_best": 0.0942
   },
