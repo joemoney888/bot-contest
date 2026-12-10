@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T12:40:49Z",
+ "made": "2026-12-10T13:03:38Z",
  "weights": {
   "va_reversion": 0.3,
   "va_continuation": 1.0,
@@ -62,9 +62,9 @@
   },
   "orb": {
    "n": 12,
-   "gross": 0.0063,
+   "gross": 0.0061,
    "net": -0.0585,
-   "gross_best": 0.1476
+   "gross_best": 0.1468
   }
  },
  "verdict": "TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)"
