@@ -417,3 +417,4 @@ ts_utc,label,code,detail
 2026-12-09T15:15:36Z,Claude-A-v1,RUNNER_FAULT,ConnectionRefusedError: [Errno 111] Connect call failed ('145.241.247.143'; 5036)
 2026-12-09T15:15:46Z,Claude-B-v2,ORDER_SENT,side=SELL lots=0.47 stop=13.84000 target=28.22 branch=
 2026-12-09T20:55:54Z,GLM-C-v2,ORDER_SENT,side=BUY lots=2.03 stop=321.49000 target=None branch=pct
+2026-12-10T09:30:43Z,Claude-A-v2,FINALIZE_SKIP,
