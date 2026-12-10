@@ -1,4 +1,4 @@
-# Ami doctor (2026-12-10 00:41 UTC)
+# Ami doctor (2026-12-10 01:03 UTC)
 
 **Verdict: TRADE-WORTHY CANDIDATE EXISTS (still needs 30+ forward trades)**
 
@@ -12,8 +12,8 @@
 | va_continuation | -0.027 | -0.094 | +0.120 | 1.0 |
 | donchian | -0.028 | -0.069 | +0.007 | 0.3 |
 | ema_cross | -0.030 | -0.099 | +0.094 | 1.0 |
-| tod | -0.049 | -0.088 | +0.048 | 0.3 |
 | rsi_rev | -0.049 | -0.129 | +0.061 | 1.0 |
+| tod | -0.049 | -0.088 | +0.048 | 0.3 |
 | va_reversion | -0.070 | -0.211 | -0.036 | 0.3 |
 
 Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best settings show any gross edge; nothing is switched off for good.
@@ -22,7 +22,7 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 
 | template | train | val | holdout n | holdout | flags |
 |---|---|---|---|---|---|
-| momentum | +0.971 | +0.992 | 32 | -0.061 | holdout not positive; holdout -0.126 R does not beat random timing (null 97.5th +0.172) |
+| momentum | +0.971 | +0.992 | 32 | -0.061 | holdout not positive; holdout -0.126 R does not beat random timing (null 97.5th +0.176) |
 | momentum | +0.874 | +0.912 | 32 | +0.168 | none |
 | momentum | +0.849 | +0.852 | 32 | -0.361 | holdout not positive; holdout -0.347 R does not beat random timing (null 97.5th -0.136) |
 | rsi_rev | +0.505 | +0.529 | 97 | -0.326 | holdout not positive |
@@ -40,8 +40,8 @@ Templates with gross edge >= 0.03 R: none. Effort moves to templates whose best 
 | momentum | 121 | 74 | +0.669 | +0.525 | 49% | 59% | 21.4 | 17.2 |
 | momentum | 120 | 68 | +0.666 | +0.577 | 49% | 50% | 15.7 | 15.7 |
 | momentum | 117 | 74 | +0.486 | +0.653 | 43% | 45% | 20.0 | 12.5 |
-| rsi_rev | 205 | 44 | +0.132 | +0.626 | 59% | 67% | 83.8 | 11.7 |
-| rsi_rev | 205 | 44 | +0.132 | +0.626 | 59% | 67% | 83.8 | 11.7 |
+| rsi_rev | 205 | 44 | +0.133 | +0.627 | 59% | 67% | 83.8 | 11.7 |
+| rsi_rev | 205 | 44 | +0.133 | +0.627 | 59% | 67% | 83.8 | 11.7 |
 
 These columns cover the whole window, including the data each candidate was selected on, so a good gated number here is NOT evidence. Evidence is only the holdout and forward columns.
 
